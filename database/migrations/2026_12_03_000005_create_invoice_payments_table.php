@@ -1,0 +1,27 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('invoice_payments', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('purchase_invoice_id')->constrained()->cascadeOnDelete();
+            $table->decimal('amount', 14, 2);
+            $table->date('payment_date');
+            $table->string('payment_method', 40);
+            $table->text('note')->nullable();
+            $table->timestamps();
+            $table->index(['purchase_invoice_id', 'payment_date']);
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('invoice_payments');
+    }
+};
