@@ -1,7 +1,7 @@
 @extends('backend.layouts.app')
 @section('content')
 
-<div class="content">
+<div>
     <div class="d-flex flex-column flex-md-row justify-content-md-between align-items-md-center py-2 text-center text-md-start">
       <div class="flex-grow-1 mb-1 mb-md-0">
         <h1 class="h3 fw-bold mb-2">
@@ -39,7 +39,7 @@
       </div>
     </div>
   </div>
-  <div class="content">
+  <div>
     <div class="row items-push">
       <div class="col-sm-6 col-xxl-3">
         <div class="block block-rounded d-flex flex-column h-100 mb-0">

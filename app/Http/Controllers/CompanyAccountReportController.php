@@ -16,6 +16,14 @@ class CompanyAccountReportController extends Controller
             'from' => 'nullable|date',
             'to' => 'nullable|date|after_or_equal:from',
             'company_id' => 'nullable|integer|exists:companies,id',
+        ], [
+            'year.integer' => 'বছর সংখ্যায় লিখুন।',
+            'year.between' => '১৯০০ থেকে ২১০০ সালের মধ্যে বছর নির্বাচন করুন।',
+            'year.prohibits' => 'বছর অথবা তারিখ বেছে নিন; দুটো একসঙ্গে নয়।',
+            'from.date' => 'সঠিক শুরুর তারিখ নির্বাচন করুন।',
+            'to.date' => 'সঠিক শেষের তারিখ নির্বাচন করুন।',
+            'to.after_or_equal' => 'শেষের তারিখ শুরুর তারিখের আগে হতে পারবে না।',
+            'company_id.exists' => 'সঠিক কোম্পানি নির্বাচন করুন।',
         ]);
 
         if (! empty($filters['year'])) {
@@ -28,7 +36,7 @@ class CompanyAccountReportController extends Controller
             $to = isset($filters['to']) ? Carbon::parse($filters['to'])->toDateString() : now()->toDateString();
         }
         if ($from > $to) {
-            return back()->withInput()->withErrors(['to' => 'The end date must be on or after the start date.']);
+            return back()->withInput()->withErrors(['to' => 'শেষের তারিখ শুরুর তারিখের আগে হতে পারবে না।']);
         }
 
         return view('backend.company-reports.index', [

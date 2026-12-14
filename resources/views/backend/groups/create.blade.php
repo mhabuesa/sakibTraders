@@ -2,7 +2,7 @@
 
 @section('content')
     <div class="col-6 mx-auto">
-        <div class="content">
+        <div>
             <div class="block block-rounded">
                 <div class="block-header d-flex align-items-center">
                     <h3 class="block-title">Add New Group</h3>

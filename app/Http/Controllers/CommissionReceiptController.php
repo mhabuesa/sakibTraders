@@ -42,6 +42,6 @@ class CommissionReceiptController extends Controller
         $service->create($request->validated());
 
         return redirect()->route('commission-receipts.index', ['company_id' => $request->validated('company_id')])
-            ->with('success', 'Commission receipt recorded.');
+            ->with('success', 'কমিশন প্রাপ্তির তথ্য সংরক্ষিত হয়েছে।');
     }
 }

@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Company;
 use App\Models\Product;
 use App\Models\PurchaseInvoice;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -14,55 +15,7 @@ class PurchaseInvoiceService
     {
         return DB::transaction(function () use ($data) {
             Company::query()->lockForUpdate()->findOrFail($data['company_id']);
-            $products = Product::query()
-                ->whereIn('id', collect($data['items'])->pluck('product_id'))
-                ->get()
-                ->keyBy('id');
-
-            $productIds = array_unique(array_map('intval', array_column($data['items'], 'product_id')));
-            if ($products->count() !== count($productIds)) {
-                throw ValidationException::withMessages([
-                    'items' => 'One or more selected products are no longer available.',
-                ]);
-            }
-
-            foreach ($products as $product) {
-                if ((int) $product->company_id !== (int) $data['company_id']) {
-                    throw ValidationException::withMessages([
-                        'items' => 'Every invoice product must belong to the selected company.',
-                    ]);
-                }
-            }
-
-            $gross = 0;
-            $items = [];
-            foreach ($data['items'] as $item) {
-                $lineAmount = (float) $item['quantity'] * (float) $item['unit_price'];
-                if ($lineAmount > 999999999999.99 || $gross / 100 + $lineAmount > 999999999999.99) {
-                    throw ValidationException::withMessages([
-                        'items' => 'Invoice total exceeds the supported amount.',
-                    ]);
-                }
-
-                $lineTotal = (int) round($lineAmount * 100);
-                $gross += $lineTotal;
-                $items[] = [
-                    'product_id' => $item['product_id'],
-                    'quantity' => $item['quantity'],
-                    'unit_price' => $item['unit_price'],
-                    'line_total' => number_format($lineTotal / 100, 2, '.', ''),
-                ];
-            }
-
-            $commission = $data['commission_basis'] === 'flat'
-                ? (int) round((float) $data['commission_rate'] * 100)
-                : (int) round($gross * ((float) $data['commission_rate'] / 100));
-            if ($data['commission_type'] === 'instant' && $commission > $gross) {
-                throw ValidationException::withMessages([
-                    'commission_rate' => 'Instant commission cannot exceed the invoice total.',
-                ]);
-            }
-            $netPayable = $data['commission_type'] === 'instant' ? $gross - $commission : $gross;
+            [$gross, $commission, $netPayable, $items] = $this->calculate($data);
             $paidAmount = (int) round((float) ($data['initial_paid_amount'] ?? 0) * 100);
 
             if ($paidAmount > $netPayable) {
@@ -110,4 +63,97 @@ class PurchaseInvoiceService
         });
     }
 
+    public function update(PurchaseInvoice $invoice, array $data): PurchaseInvoice
+    {
+        return DB::transaction(function () use ($invoice, $data) {
+            $company = Company::withTrashed()->lockForUpdate()->findOrFail($invoice->company_id);
+            $invoice = PurchaseInvoice::query()->lockForUpdate()->findOrFail($invoice->id);
+            if ((int) $invoice->company_id !== (int) $company->id || (int) $data['company_id'] !== (int) $invoice->company_id) {
+                throw ValidationException::withMessages(['company_id' => 'বিলের কোম্পানি পরিবর্তন করা যাবে না।']);
+            }
+
+            $existingProductIds = $invoice->items()->pluck('product_id')->all();
+            [$gross, $commission, $netPayable, $items] = $this->calculate($data, $existingProductIds, $company->trashed());
+            $paidAmount = (int) round((float) $invoice->paid_amount * 100);
+            $received = (int) round((float) $invoice->commissionPayouts()->sum('amount') * 100);
+
+            if ($netPayable < $paidAmount) {
+                throw ValidationException::withMessages(['items' => 'কোম্পানিকে প্রদেয় টাকা পূর্বে পরিশোধিত টাকার কম হতে পারবে না।']);
+            }
+            if ($received > 0 && ($data['commission_type'] !== 'deferred' || $commission < $received)) {
+                throw ValidationException::withMessages(['commission_rate' => 'পূর্বে প্রাপ্ত কমিশন অক্ষত রাখতে কমিশনের ধরন পরিবর্তন বা প্রাপ্ত অঙ্কের কম করা যাবে না।']);
+            }
+            $invoiceDate = Carbon::parse($data['invoice_date'])->toDateString();
+            if ($invoice->invoice_date->toDateString() !== $invoiceDate) {
+                $firstPayment = $invoice->payments()->min('payment_date');
+                $firstReceipt = $invoice->commissionPayouts()->min('received_date');
+                if (($firstPayment && $invoiceDate > Carbon::parse($firstPayment)->toDateString())
+                    || ($firstReceipt && $invoiceDate > Carbon::parse($firstReceipt)->toDateString())) {
+                    throw ValidationException::withMessages(['invoice_date' => 'বিলের তারিখ বিদ্যমান পেমেন্ট বা কমিশন প্রাপ্তির তারিখের পরে হতে পারবে না।']);
+                }
+            }
+
+            $due = $netPayable - $paidAmount;
+            $invoice->update([
+                'invoice_number' => $data['invoice_number'],
+                'invoice_date' => $data['invoice_date'],
+                'commission_basis' => $data['commission_basis'],
+                'commission_rate' => $data['commission_basis'] === 'percentage' ? $data['commission_rate'] : 0,
+                'commission_type' => $data['commission_type'],
+                'gross_amount' => number_format($gross / 100, 2, '.', ''),
+                'commission_amount' => number_format($commission / 100, 2, '.', ''),
+                'net_payable' => number_format($netPayable / 100, 2, '.', ''),
+                'due_amount' => number_format($due / 100, 2, '.', ''),
+                'status' => $due <= 0 ? 'paid' : ($paidAmount > 0 ? 'partial' : 'unpaid'),
+            ]);
+            $invoice->items()->delete();
+            $invoice->items()->createMany($items);
+
+            return $invoice->load(['company', 'items.product']);
+        });
+    }
+
+    private function calculate(array $data, array $existingProductIds = [], bool $companyTrashed = false): array
+    {
+        $products = Product::withTrashed()
+            ->whereIn('id', collect($data['items'])->pluck('product_id'))
+            ->get()->keyBy('id');
+        $productIds = array_unique(array_map('intval', array_column($data['items'], 'product_id')));
+        if ($products->count() !== count($productIds)) {
+            throw ValidationException::withMessages(['items' => 'এক বা একাধিক নির্বাচিত পণ্য পাওয়া যায়নি।']);
+        }
+
+        foreach ($products as $product) {
+            $isExisting = in_array($product->id, $existingProductIds);
+            if ((! $isExisting && ($product->trashed() || $companyTrashed))
+                || (! $isExisting && (int) $product->company_id !== (int) $data['company_id'])) {
+                throw ValidationException::withMessages(['items' => 'নতুন পণ্য অবশ্যই নির্বাচিত কোম্পানির সক্রিয় পণ্য হতে হবে।']);
+            }
+        }
+
+        $gross = 0;
+        $items = [];
+        foreach ($data['items'] as $item) {
+            $lineAmount = (float) $item['quantity'] * (float) $item['unit_price'];
+            if ($lineAmount > 999999999999.99 || $gross / 100 + $lineAmount > 999999999999.99) {
+                throw ValidationException::withMessages(['items' => 'বিলের মোট টাকা গ্রহণযোগ্য সীমার বেশি।']);
+            }
+            $lineTotal = (int) round($lineAmount * 100);
+            $gross += $lineTotal;
+            $items[] = [
+                'product_id' => $item['product_id'],
+                'quantity' => $item['quantity'],
+                'unit_price' => $item['unit_price'],
+                'line_total' => number_format($lineTotal / 100, 2, '.', ''),
+            ];
+        }
+        $commission = $data['commission_basis'] === 'flat'
+            ? (int) round((float) $data['commission_rate'] * 100)
+            : (int) round($gross * ((float) $data['commission_rate'] / 100));
+        if ($data['commission_type'] === 'instant' && $commission > $gross) {
+            throw ValidationException::withMessages(['commission_rate' => 'বিলে বাদ দেওয়া কমিশন পণ্যের মোট দামের বেশি হতে পারে না।']);
+        }
+
+        return [$gross, $commission, $data['commission_type'] === 'instant' ? $gross - $commission : $gross, $items];
+    }
 }

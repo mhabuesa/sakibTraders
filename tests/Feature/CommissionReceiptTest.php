@@ -60,8 +60,8 @@ class CommissionReceiptTest extends TestCase
         $this->assertEquals(['earned' => 100, 'realized' => 85.25, 'receivable' => 14.75], array_intersect_key($report, array_flip(['earned', 'realized', 'receivable'])));
         $this->assertEquals(20, app(CommissionReportService::class)->forYear($company, 2025)['receivable']);
         $this->get(route('commission-receipts.index', ['company_id' => $company->id]))->assertOk()->assertSee('Half-year settlement')->assertSee('OLD')->assertSee('NEW');
-        $this->get(route('invoices.show', $second))->assertOk()->assertSee('14.75')->assertSee('Receive company commission')->assertDontSee('Record deferred commission received');
-        $this->get(route('companies.show', $company))->assertOk()->assertSee('Receive commission');
+        $this->get(route('invoices.show', $second))->assertOk()->assertSee('14.75')->assertSee('প্রাপ্ত কমিশন নিবন্ধন');
+        $this->get(route('companies.show', $company))->assertOk()->assertSee('প্রাপ্ত কমিশন নিবন্ধন');
 
         foreach ([
             ['amount' => '14.76', 'received_date' => '2026-01-02'],

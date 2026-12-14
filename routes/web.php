@@ -22,6 +22,7 @@ Route::middleware('auth')->group(function () {
     Route::controller(HomeController::class)->group(function () {
         Route::get('/dashboard', 'dashboard')->name('dashboard');
     });
+    Route::view('/nirdeshika', 'backend.guide')->name('guide');
 
     Route::controller(CompanyController::class)->prefix('companies')->name('companies.')->group(function () {
         Route::get('/', 'index')->name('index');
@@ -48,6 +49,7 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::get('/company-payments', [CompanyPaymentController::class, 'index'])->name('company-payments.index');
+    Route::get('/company-payments/available', [CompanyPaymentController::class, 'available'])->name('company-payments.available');
     Route::post('/company-payments', [CompanyPaymentController::class, 'store'])->name('company-payments.store');
     Route::get('/company-reports', [CompanyAccountReportController::class, 'index'])->name('company-reports.index');
     Route::get('/commission-reports', [CommissionReportController::class, 'index'])->name('commission-reports.index');

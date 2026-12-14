@@ -48,7 +48,7 @@ class PurchaseInvoiceProductsTest extends TestCase
             $this->assertSame($net, $invoice->net_payable);
             $this->assertSame($basis === 'flat' ? '0.0000' : '12.5000', $invoice->commission_rate);
             $this->get(route('invoices.show', $invoice))->assertOk()
-                ->assertSee($basis === 'flat' ? '(flat)' : '12.5%');
+                ->assertSee($basis === 'flat' ? '(নির্দিষ্ট অঙ্ক)' : '12.5%');
         }
 
         $invalid = $base + ['invoice_number' => 'INVALID', 'commission_type' => 'instant'];
@@ -120,9 +120,9 @@ class PurchaseInvoiceProductsTest extends TestCase
             'initial_payment_method' => 'Bank',
         ]])->get(route('invoices.create'))->assertOk()
             ->assertSee('Cart product')->assertSee('"quantity":"2"', false)
-            ->assertSeeInOrder(['Grand Total', 'Initial payment (optional)', 'Paid at creation', 'Initial payment date', 'Initial payment method', 'Save Invoice'])
+            ->assertSeeInOrder(['কোম্পানিকে মোট দিতে হবে', 'এখন টাকা দিলে লিখুন', 'এখন কত টাকা দিয়েছেন', 'টাকা দেওয়ার তারিখ', 'কীভাবে দিয়েছেন', 'বিল সংরক্ষণ করুন'])
             ->assertSee('value="15"', false)->assertSee('value="2026-12-10"', false)
-            ->assertSee('<option selected>Bank</option>', false);
+            ->assertSee('<option value="Bank" selected>ব্যাংক</option>', false);
 
         $this->post(route('invoices.store'), [
             'company_id' => $company->id,

@@ -3,7 +3,7 @@
 @section('title', 'Product Details')
 
 @section('content')
-    <div class="content">
+    <div>
         <div class="block block-rounded">
             <div class="block-header d-flex align-items-center">
                 <h3 class="block-title">Product Details</h3>

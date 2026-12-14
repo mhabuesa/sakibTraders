@@ -7,23 +7,50 @@ use App\Models\Company;
 use App\Models\CompanyPayment;
 use App\Services\CompanyPaymentService;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class CompanyPaymentController extends Controller
 {
     public function index(Request $request)
     {
-        $companies = Company::withSum('purchaseInvoices as outstanding', 'due_amount')->orderBy('name')->get();
-        $filters = $request->validate(['company_id' => 'nullable|integer|min:1']);
-        $payments = CompanyPayment::with(['company', 'allocations.invoice'])
+        $companies = Company::orderBy('name')->get();
+        $filters = $request->validate([
+            'company_id' => 'nullable|integer|exists:companies,id',
+            'from' => 'nullable|date_format:Y-m-d',
+            'to' => 'nullable|date_format:Y-m-d|after_or_equal:from',
+        ], [
+            'company_id.exists' => 'সঠিক কোম্পানি নির্বাচন করুন।',
+            'from.date_format' => 'সঠিক শুরুর তারিখ নির্বাচন করুন।',
+            'to.date_format' => 'সঠিক শেষের তারিখ নির্বাচন করুন।',
+            'to.after_or_equal' => 'শেষের তারিখ শুরুর তারিখের আগে হতে পারবে না।',
+        ]);
+        $query = CompanyPayment::query()
             ->when($filters['company_id'] ?? null, fn ($query, $companyId) => $query->where('company_id', $companyId))
+            ->when($filters['from'] ?? null, fn ($query, $from) => $query->whereDate('payment_date', '>=', $from))
+            ->when($filters['to'] ?? null, fn ($query, $to) => $query->whereDate('payment_date', '<=', $to));
+        $totalPaid = (clone $query)->sum('amount');
+        $payments = $query->with(['company', 'allocations.invoice'])
             ->latest('payment_date')->latest('id')->paginate(15)->withQueryString();
 
         return view('backend.company-payments.index', [
             'companies' => $companies,
+            'historyCompanies' => Company::withTrashed()->orderBy('name')->get(),
             'payments' => $payments,
+            'totalPaid' => $totalPaid,
             'selectedCompany' => old('company_id', $request->query('company_id')),
             'historyCompany' => $filters['company_id'] ?? null,
         ]);
+    }
+
+    public function available(Request $request, CompanyPaymentService $service)
+    {
+        $data = $request->validate([
+            'company_id' => ['required', 'integer', Rule::exists('companies', 'id')->whereNull('deleted_at')],
+            'payment_date' => 'required|date_format:Y-m-d',
+        ]);
+        $company = Company::findOrFail($data['company_id']);
+
+        return response()->json(['amount' => $service->available($company, $data['payment_date'])]);
     }
 
     public function store(StoreCompanyPaymentRequest $request, CompanyPaymentService $service)
@@ -31,6 +58,6 @@ class CompanyPaymentController extends Controller
         $service->create($request->validated());
 
         return redirect()->route('company-payments.index', ['company_id' => $request->validated('company_id')])
-            ->with('success', 'Company payment recorded.');
+            ->with('success', 'কোম্পানি পেমেন্টের তথ্য সংরক্ষিত হয়েছে।');
     }
 }

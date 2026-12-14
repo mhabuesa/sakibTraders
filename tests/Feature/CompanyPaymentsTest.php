@@ -40,6 +40,10 @@ class CompanyPaymentsTest extends TestCase
         $first = PurchaseInvoice::where('invoice_number', 'FIRST')->firstOrFail();
         $second = PurchaseInvoice::where('invoice_number', 'SECOND')->firstOrFail();
         $this->assertDatabaseHas('company_payments', ['company_id' => $company->id, 'amount' => 20]);
+        $this->getJson(route('company-payments.available', ['company_id' => $company->id, 'payment_date' => '2026-01-31']))
+            ->assertOk()->assertExactJson(['amount' => '70.00']);
+        $this->getJson(route('company-payments.available', ['company_id' => $company->id, 'payment_date' => '2026-02-01']))
+            ->assertOk()->assertExactJson(['amount' => '270.00']);
 
         $this->post(route('company-payments.store'), [
             'company_id' => $company->id, 'amount' => 100, 'payment_date' => '2026-03-01', 'payment_method' => 'Bank',
@@ -48,6 +52,14 @@ class CompanyPaymentsTest extends TestCase
         $this->assertSame('paid', $first->fresh()->status);
         $this->assertSame('170.00', $second->fresh()->due_amount);
         $this->assertSame('partial', $second->fresh()->status);
+        $this->getJson(route('company-payments.available', ['company_id' => $company->id, 'payment_date' => '2026-01-31']))
+            ->assertOk()->assertExactJson(['amount' => '0.00']);
+        $this->getJson(route('company-payments.available', ['company_id' => $company->id, 'payment_date' => '2026-03-01']))
+            ->assertOk()->assertExactJson(['amount' => '170.00']);
+        $this->getJson(route('company-payments.available', ['company_id' => $company->id, 'payment_date' => 'invalid']))
+            ->assertUnprocessable()->assertJsonValidationErrors('payment_date');
+        $this->getJson(route('company-payments.available', ['company_id' => $other->id, 'payment_date' => '2026-03-01']))
+            ->assertOk()->assertExactJson(['amount' => '0.00']);
         $payment = $company->payments()->where('amount', 100)->firstOrFail();
         $this->assertCount(2, $payment->allocations);
         $this->assertSame('70.00', $payment->allocations->first()->amount);
@@ -79,17 +91,50 @@ class CompanyPaymentsTest extends TestCase
             $row['purchases'], $row['paid'], $row['due'], $row['commission_earned'], $row['commission_received'], $row['commission_due'],
         ]);
 
-        $this->get(route('companies.show', $company))->assertOk()->assertSee('Commission receivable')->assertSee('170.00');
+        $this->get(route('companies.show', $company))->assertOk()->assertSee('কোম্পানির কাছে কমিশন পাওনা')->assertSee('170.00');
         $this->get(route('company-payments.index', ['company_id' => $company->id]))->assertOk()->assertSee('FIRST')->assertSee('SECOND');
         $this->get(route('company-reports.index', ['year' => 2026]))->assertOk()->assertSee('Acme')->assertSee('300.00');
         $this->get(route('company-reports.index', ['year' => 2026, 'company_id' => $company->id]))
-            ->assertOk()->assertSee('Acme')->assertDontSee('<td>Other</td>', false);
+            ->assertOk()->assertSee('Acme')->assertSee('কোম্পানিকে প্রদেয় বকেয়া (শেষ তারিখ পর্যন্ত)')
+            ->assertSee('কোম্পানির কাছে কমিশন পাওনা (শেষ তারিখ পর্যন্ত)')->assertDontSee('<td>Other</td>', false);
         $this->get(route('company-reports.index', ['from' => '2026-02-01', 'to' => '2026-03-01']))->assertOk()->assertSee('170.00');
         $this->from(route('company-reports.index'))->get(route('company-reports.index', [
             'year' => 2026, 'from' => '2026-01-01',
         ]))->assertSessionHasErrors('year');
-        $this->get(route('invoices.show', $second))->assertOk()->assertDontSee('Record company payment')->assertSee('Pay company balance');
+        $this->get(route('invoices.show', $second))->assertOk()->assertSee('কোম্পানির পেমেন্ট নিবন্ধন');
         $this->assertDatabaseMissing('company_payments', ['company_id' => $other->id]);
+    }
+
+    public function test_payment_report_filters_company_and_inclusive_dates_and_totals_all_results(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $company = Company::create(['name' => 'Acme']);
+        $other = Company::create(['name' => 'Other']);
+        foreach ([
+            [$company, '2026-01-01', '10.00'],
+            [$company, '2026-02-01', '20.00'],
+            [$company, '2026-02-28', '30.00'],
+            [$company, '2026-03-01', '40.00'],
+            [$other, '2026-02-15', '100.00'],
+        ] as [$owner, $date, $amount]) {
+            $owner->payments()->create(['amount' => $amount, 'payment_date' => $date, 'payment_method' => 'Cash']);
+        }
+        for ($i = 0; $i < 16; $i++) {
+            $company->payments()->create(['amount' => '1.00', 'payment_date' => '2026-02-10', 'payment_method' => 'Cash']);
+        }
+
+        $this->get(route('company-payments.index', [
+            'company_id' => $company->id, 'from' => '2026-02-01', 'to' => '2026-02-28',
+        ]))->assertOk()->assertSee('66.00')->assertSee('30.00')->assertDontSee('100.00');
+        $this->get(route('company-payments.index', [
+            'company_id' => $company->id, 'from' => '2026-02-01', 'to' => '2026-02-28', 'page' => 2,
+        ]))->assertOk()->assertSee('66.00')->assertSee('20.00');
+        $this->get(route('company-payments.index', [
+            'company_id' => $company->id, 'from' => '2027-01-01',
+        ]))->assertOk()->assertSee('0.00')->assertSee('নির্বাচিত শর্তে কোনো পেমেন্ট পাওয়া যায়নি।');
+        $this->from(route('company-payments.index'))->get(route('company-payments.index', [
+            'from' => '2026-03-01', 'to' => '2026-02-01',
+        ]))->assertSessionHasErrors('to');
     }
 
     public function test_migration_preserves_existing_invoice_payments(): void

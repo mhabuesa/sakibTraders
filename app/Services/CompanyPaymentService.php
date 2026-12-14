@@ -4,25 +4,36 @@ namespace App\Services;
 
 use App\Models\Company;
 use App\Models\CompanyPayment;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class CompanyPaymentService
 {
+    public function available(Company $company, string $date): string
+    {
+        return number_format((float) $this->eligibleInvoices($company, $date)->sum('due_amount'), 2, '.', '');
+    }
+
+    private function eligibleInvoices(Company $company, string $date): HasMany
+    {
+        return $company->purchaseInvoices()
+            ->whereDate('invoice_date', '<=', $date)
+            ->where('due_amount', '>', 0);
+    }
+
     public function create(array $data): CompanyPayment
     {
         return DB::transaction(function () use ($data) {
             $company = Company::query()->lockForUpdate()->findOrFail($data['company_id']);
-            $invoices = $company->purchaseInvoices()
-                ->whereDate('invoice_date', '<=', $data['payment_date'])
-                ->where('due_amount', '>', 0)
+            $invoices = $this->eligibleInvoices($company, $data['payment_date'])
                 ->orderBy('invoice_date')->orderBy('id')
                 ->lockForUpdate()->get();
             $amount = (int) round((float) $data['amount'] * 100);
             $due = $invoices->sum(fn ($invoice) => (int) round((float) $invoice->due_amount * 100));
             if ($amount > $due) {
                 throw ValidationException::withMessages([
-                    'amount' => 'Payment cannot exceed the outstanding balance for invoices dated on or before the payment date.',
+                    'amount' => 'নির্বাচিত তারিখ পর্যন্ত বকেয়া বিলের চেয়ে বেশি টাকা দেওয়া যাবে না।',
                 ]);
             }
 
