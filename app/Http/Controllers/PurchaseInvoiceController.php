@@ -20,6 +20,46 @@ class PurchaseInvoiceController extends Controller
         return view('backend.purchase-invoices.index', compact('invoices'));
     }
 
+    public function trashed()
+    {
+        $invoices = PurchaseInvoice::onlyTrashed()->with('company')->latest('deleted_at')->get();
+
+        return view('backend.purchase-invoices.trashed', compact('invoices'));
+    }
+
+    public function destroy(PurchaseInvoice $purchaseInvoice, PurchaseInvoiceService $service)
+    {
+        $service->trash($purchaseInvoice);
+
+        if (request()->ajax()) {
+            return response()->json(['success' => true, 'message' => __('invoices.moved_to_trash')]);
+        }
+
+        return redirect()->route('invoices.index')->with('success', __('invoices.moved_to_trash'));
+    }
+
+    public function restore(int $id, PurchaseInvoiceService $service)
+    {
+        $service->restore(PurchaseInvoice::onlyTrashed()->findOrFail($id));
+
+        if (request()->ajax()) {
+            return response()->json(['success' => true, 'message' => __('invoices.restored')]);
+        }
+
+        return redirect()->route('invoices.trashed')->with('success', __('invoices.restored'));
+    }
+
+    public function forceDelete(int $id, PurchaseInvoiceService $service)
+    {
+        $service->forceDelete(PurchaseInvoice::onlyTrashed()->findOrFail($id));
+
+        if (request()->ajax()) {
+            return response()->json(['success' => true, 'message' => __('invoices.permanently_deleted')]);
+        }
+
+        return redirect()->route('invoices.trashed')->with('success', __('invoices.permanently_deleted'));
+    }
+
     public function create()
     {
         $companies = Company::orderBy('name')->get();
@@ -66,7 +106,7 @@ class PurchaseInvoiceController extends Controller
     {
         $invoice = $service->create($request->validated());
 
-        return redirect()->route('invoices.show', $invoice)->with('success', 'Purchase invoice created.');
+        return redirect()->route('invoices.show', $invoice)->with('success', __('Purchase invoice created.'));
     }
 
     public function edit(PurchaseInvoice $purchaseInvoice)
@@ -96,7 +136,7 @@ class PurchaseInvoiceController extends Controller
     {
         $invoice = $service->update($purchaseInvoice, $request->validated());
 
-        return redirect()->route('invoices.show', $invoice)->with('success', 'বিলের তথ্য হালনাগাদ করা হয়েছে।');
+        return redirect()->route('invoices.show', $invoice)->with('success', __('বিলের তথ্য হালনাগাদ করা হয়েছে।'));
     }
 
     public function show(PurchaseInvoice $purchaseInvoice)

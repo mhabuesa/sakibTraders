@@ -28,7 +28,7 @@
                     data: form.serialize(),
                     success: function(response) {
                         if (!response.success) {
-                            Swal.fire('Error', response.message || 'Could not update company.', 'error');
+                            Swal.fire(@js(__('Error')), response.message || @js(__('Could not update company.')), 'error');
                             return;
                         }
 
@@ -46,7 +46,7 @@
                     },
                     error: function(xhr) {
                         const message = xhr.responseJSON && xhr.responseJSON.message;
-                        Swal.fire('Error', message || 'Could not update company.', 'error');
+                        Swal.fire(@js(__('Error')), message || @js(__('Could not update company.')), 'error');
                     },
                     complete: function() {
                         if (!succeeded) {

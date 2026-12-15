@@ -21,7 +21,11 @@ class ProductController extends Controller
 
     public function show($id)
     {
-        $product = Product::with(['company', 'group', 'invoiceItems.invoice'])
+        $product = Product::with([
+            'company',
+            'group',
+            'invoiceItems' => fn ($query) => $query->whereHas('invoice')->with('invoice'),
+        ])
             ->findOrFail($id);
         $purchaseItems = $product->invoiceItems;
         $purchaseSummary = [
@@ -62,7 +66,7 @@ class ProductController extends Controller
             'image' => $imagePath ?? null,
         ]);
 
-        return redirect()->route('products.index')->with('success', 'Product created successfully.');
+        return redirect()->route('products.index')->with('success', __('Product created successfully.'));
     }
 
     public function edit($id)
@@ -101,7 +105,7 @@ class ProductController extends Controller
 
         $product->update($data);
 
-        return response()->json(['success' => true, 'message' => 'Product updated successfully.']);
+        return response()->json(['success' => true, 'message' => __('Product updated successfully.')]);
     }
 
     public function destroy($id)
@@ -110,10 +114,10 @@ class ProductController extends Controller
         $product->delete();
 
         if (request()->ajax()) {
-            return response()->json(['success' => true, 'message' => 'Product moved to trash.']);
+            return response()->json(['success' => true, 'message' => __('Product moved to trash.')]);
         }
 
-        return redirect()->route('products.index')->with('success', 'Product moved to trash.');
+        return redirect()->route('products.index')->with('success', __('Product moved to trash.'));
     }
 
     public function trashed()
@@ -133,10 +137,10 @@ class ProductController extends Controller
         $product->restore();
 
         if (request()->ajax()) {
-            return response()->json(['success' => true, 'message' => 'Product restored successfully.']);
+            return response()->json(['success' => true, 'message' => __('Product restored successfully.')]);
         }
 
-        return redirect()->route('products.trashed')->with('success', 'Product restored successfully.');
+        return redirect()->route('products.trashed')->with('success', __('Product restored successfully.'));
     }
 
     public function forceDelete($id)
@@ -145,9 +149,9 @@ class ProductController extends Controller
         $product->forceDelete();
 
         if (request()->ajax()) {
-            return response()->json(['success' => true, 'message' => 'Product permanently deleted.']);
+            return response()->json(['success' => true, 'message' => __('Product permanently deleted.')]);
         }
 
-        return redirect()->route('products.trashed')->with('success', 'Product permanently deleted.');
+        return redirect()->route('products.trashed')->with('success', __('Product permanently deleted.'));
     }
 }

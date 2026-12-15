@@ -26,7 +26,7 @@ class GroupController extends Controller
 
         Group::create($request->all());
 
-        return redirect()->route('groups.index')->with('success', 'Group created successfully.');
+        return redirect()->route('groups.index')->with('success', __('Group created successfully.'));
     }
 
     public function edit($id)
@@ -44,7 +44,7 @@ class GroupController extends Controller
         $group = Group::findOrFail($id);
         $group->update($request->all());
 
-        return response()->json(['success' => true, 'message' => 'Group updated successfully.']);
+        return response()->json(['success' => true, 'message' => __('Group updated successfully.')]);
     }
 
     public function destroy($id)
@@ -53,10 +53,10 @@ class GroupController extends Controller
         $group->delete();
 
         if (request()->ajax()) {
-            return response()->json(['success' => true, 'message' => 'Group moved to trash.']);
+            return response()->json(['success' => true, 'message' => __('Group moved to trash.')]);
         }
 
-        return redirect()->route('groups.index')->with('success', 'Group moved to trash.');
+        return redirect()->route('groups.index')->with('success', __('Group moved to trash.'));
     }
 
     public function trashed()
@@ -71,10 +71,10 @@ class GroupController extends Controller
         $group->restore();
 
         if (request()->ajax()) {
-            return response()->json(['success' => true, 'message' => 'Group restored successfully.']);
+            return response()->json(['success' => true, 'message' => __('Group restored successfully.')]);
         }
 
-        return redirect()->route('groups.trashed')->with('success', 'Group restored successfully.');
+        return redirect()->route('groups.trashed')->with('success', __('Group restored successfully.'));
     }
 
     public function forceDelete($id)
@@ -83,9 +83,9 @@ class GroupController extends Controller
         $group->forceDelete();
 
         if (request()->ajax()) {
-            return response()->json(['success' => true, 'message' => 'Group permanently deleted.']);
+            return response()->json(['success' => true, 'message' => __('Group permanently deleted.')]);
         }
 
-        return redirect()->route('groups.trashed')->with('success', 'Group permanently deleted.');
+        return redirect()->route('groups.trashed')->with('success', __('Group permanently deleted.'));
     }
 }

@@ -14,7 +14,7 @@ class CommissionReceiptController extends Controller
     public function index(Request $request)
     {
         $filters = $request->validate(['company_id' => 'nullable|integer|min:1']);
-        $receipts = CommissionReceipt::with(['company', 'allocations.invoice'])
+        $receipts = CommissionReceipt::visible()->withVisibleAmount()->with(['company', 'activeAllocations.invoice'])
             ->when($filters['company_id'] ?? null, fn ($query, $id) => $query->where('company_id', $id))
             ->latest('received_date')->latest('id')->paginate(15)->withQueryString();
 
@@ -42,6 +42,6 @@ class CommissionReceiptController extends Controller
         $service->create($request->validated());
 
         return redirect()->route('commission-receipts.index', ['company_id' => $request->validated('company_id')])
-            ->with('success', 'কমিশন প্রাপ্তির তথ্য সংরক্ষিত হয়েছে।');
+            ->with('success', __('কমিশন প্রাপ্তির তথ্য সংরক্ষিত হয়েছে।'));
     }
 }

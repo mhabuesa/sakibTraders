@@ -33,7 +33,7 @@ class CompanyPaymentService
             $due = $invoices->sum(fn ($invoice) => (int) round((float) $invoice->due_amount * 100));
             if ($amount > $due) {
                 throw ValidationException::withMessages([
-                    'amount' => 'নির্বাচিত তারিখ পর্যন্ত বকেয়া বিলের চেয়ে বেশি টাকা দেওয়া যাবে না।',
+                    'amount' => __('নির্বাচিত তারিখ পর্যন্ত বকেয়া বিলের চেয়ে বেশি টাকা দেওয়া যাবে না।'),
                 ]);
             }
 

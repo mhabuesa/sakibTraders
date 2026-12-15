@@ -20,7 +20,7 @@ class CompanyTrashTest extends TestCase
         $company = Company::create(['name' => 'Ajax Company']);
         $headers = ['X-Requested-With' => 'XMLHttpRequest'];
 
-        $this->withHeaders($headers)->delete(route('companies.destroy', $company->id))
+        $this->withSession(['locale' => 'en'])->withHeaders($headers)->delete(route('companies.destroy', $company->id))
             ->assertOk()->assertJson(['success' => true, 'message' => 'Company moved to trash.']);
         $this->assertSoftDeleted($company);
 
@@ -42,7 +42,7 @@ class CompanyTrashTest extends TestCase
         Product::create(['name' => 'Product', 'group_id' => $group->id, 'company_id' => $company->id]);
         $company->delete();
 
-        $this->withHeaders(['X-Requested-With' => 'XMLHttpRequest'])
+        $this->withSession(['locale' => 'en'])->withHeaders(['X-Requested-With' => 'XMLHttpRequest'])
             ->delete(route('companies.forceDelete', $company->id))
             ->assertStatus(409)->assertJson([
                 'success' => false,

@@ -44,7 +44,7 @@ class CommissionReceiptService
             $amount = (int) round((float) $data['amount'] * 100);
             if ($amount > $invoices->sum('pending_cents')) {
                 throw ValidationException::withMessages([
-                    'amount' => 'নির্বাচিত তারিখ পর্যন্ত পাওনা কমিশনের চেয়ে বেশি টাকা গ্রহণ করা যাবে না।',
+                    'amount' => __('নির্বাচিত তারিখ পর্যন্ত পাওনা কমিশনের চেয়ে বেশি টাকা গ্রহণ করা যাবে না।'),
                 ]);
             }
 

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{ app()->getLocale() }}">
 
 <head>
     <meta name="csrf-token" content="{{ csrf_token() }}">
@@ -51,7 +51,7 @@
             <div class="content py-3">
                 <div class="row fs-sm">
                     <div class="col-sm-6 order-sm-2 py-1 text-center text-sm-end">
-                        Crafted with <i class="fa fa-heart text-danger"></i> by <a class="fw-semibold"
+                        {{ __('Crafted with') }} <i class="fa fa-heart text-danger"></i> {{ __('by') }} <a class="fw-semibold"
                             href="https://codehntr.com" target="_blank">DevHunter</a>
                     </div>
                     <div class="col-sm-6 order-sm-1 py-1 text-center text-sm-start">

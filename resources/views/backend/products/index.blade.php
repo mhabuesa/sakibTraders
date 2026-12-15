@@ -4,10 +4,10 @@
     <div>
         <div class="block block-rounded">
             <div class="block-header d-flex align-items-center">
-                <h3 class="block-title">All Products</h3>
+                <h3 class="block-title">{{ __('All Products') }}</h3>
                 <div class="block-options">
                     <a href="{{ route('products.create') }}" class="btn btn-primary btn-sm">
-                        <i class="fa fa-plus me-1"></i> Add New Product
+                        <i class="fa fa-plus me-1"></i> {{ __('Add New Product') }}
                     </a>
                 </div>
             </div>
@@ -17,11 +17,11 @@
                         <thead>
                             <tr>
                                 <th>#</th>
-                                <th>Product Name</th>
-                                <th>Company</th>
-                                <th>Group Name</th>
-                                <th>Created Date</th>
-                                <th class="text-center">Actions</th>
+                                <th>{{ __('Product Name') }}</th>
+                                <th>{{ __('Company') }}</th>
+                                <th>{{ __('Group Name') }}</th>
+                                <th>{{ __('Created Date') }}</th>
+                                <th class="text-center">{{ __('Actions') }}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -40,22 +40,22 @@
                                     <td>{{ $product->created_at->format('d-M-y') }}</td>
                                     <td class="text-center">
                                         <a href="{{ route('products.show', $product->id) }}"
-                                            class="btn btn-sm btn-alt-info" title="Product details">
+                                            class="btn btn-sm btn-alt-info" title="{{ __('Product details') }}">
                                             <i class="fa fa-eye"></i>
                                         </a>
                                         <button type="button" class="btn btn-sm btn-alt-primary edit-product"
-                                            data-id="{{ $product->id }}" title="Edit">
+                                            data-id="{{ $product->id }}" title="{{ __('Edit') }}">
                                             <i class="fa fa-edit"></i>
                                         </button>
                                         <button type="button" class="btn btn-sm btn-alt-danger delete-product"
-                                            data-id="{{ $product->id }}" title="Delete">
+                                            data-id="{{ $product->id }}" title="{{ __('Delete') }}">
                                             <i class="fa fa-trash"></i>
                                         </button>
                                     </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="6" class="text-center">No products found.</td>
+                                    <td colspan="6" class="text-center">{{ __('No products found.') }}</td>
                                 </tr>
                             @endforelse
                         </tbody>
@@ -73,32 +73,32 @@
                     @csrf
                     @method('PUT')
                     <div class="modal-header">
-                        <h5 class="modal-title" id="editProductModalLabel">Edit Product</h5>
+                        <h5 class="modal-title" id="editProductModalLabel">{{ __('Edit Product') }}</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body">
                         <input type="hidden" name="id" id="edit_product_id">
                         <div class="mb-3">
-                            <label class="form-label">Product Name</label>
+                            <label class="form-label">{{ __('Product Name') }}</label>
                             <input type="text" name="name" id="edit_name" class="form-control" required>
                             <div id="error-name" class="text-danger small"></div>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">Company</label>
+                            <label class="form-label">{{ __('Company') }}</label>
                             <select name="company_id" id="edit_company_id" class="form-select" required>
-                                <option value="">Select Company</option>
+                                <option value="">{{ __('Select Company') }}</option>
                             </select>
                             <div id="error-company_id" class="text-danger small"></div>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">Group</label>
+                            <label class="form-label">{{ __('Group') }}</label>
                             <select name="group_id" id="edit_group_id" class="form-select" required>
                                 <!-- Options loaded dynamically -->
                             </select>
                             <div id="error-group_id" class="text-danger small"></div>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">Image <small class="text-muted">(Optional)</small></label>
+                            <label class="form-label">{{ __('Image') }} <small class="text-muted">{{ __('(Optional)') }}</small></label>
                             <input type="file" name="image" id="edit_image" accept="image/*" class="form-control">
                             <div id="error-image" class="text-danger small"></div>
                             <div class="mt-2 text-center">
@@ -108,8 +108,8 @@
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-alt-secondary" data-bs-dismiss="modal">Cancel</button>
-                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                        <button type="button" class="btn btn-alt-secondary" data-bs-dismiss="modal">{{ __('Cancel') }}</button>
+                        <button type="submit" class="btn btn-primary">{{ __('Save Changes') }}</button>
                     </div>
                 </form>
             </div>
@@ -163,10 +163,10 @@
 
                         editModal.show();
                     }).fail(function() {
-                        Swal.fire('Error', 'Could not fetch product data.', 'error');
+                        Swal.fire(@js(__('Error')), @js(__('Could not fetch product data.')), 'error');
                     });
                 }).fail(function() {
-                    Swal.fire('Error', 'Could not load options.', 'error');
+                    Swal.fire(@js(__('Error')), @js(__('Could not load options.')), 'error');
                 });
             });
 
@@ -202,7 +202,7 @@
                             showToast(response.message, 'success');
                             location.reload();
                         } else {
-                            Swal.fire('Error', response.message || 'Could not update product.',
+                            Swal.fire(@js(__('Error')), response.message || @js(__('Could not update product.')),
                                 'error');
                         }
                     },
@@ -214,7 +214,7 @@
                                 $(`#error-${key}`).text(value[0]);
                             });
                         } else {
-                            Swal.fire('Error', 'Something went wrong.', 'error');
+                            Swal.fire(@js(__('Error')), @js(__('Something went wrong.')), 'error');
                         }
                     }
                 });
@@ -226,13 +226,13 @@
                 const row = $(this).closest('tr');
 
                 Swal.fire({
-                    title: 'Are you sure?',
-                    text: "This product will be moved to the Deleted Products list.",
+                    title: @js(__('Are you sure?')),
+                    text: @js(__('This product will be moved to the Deleted Products list.')),
                     icon: 'warning',
                     showCancelButton: true,
                     confirmButtonColor: '#3085d6',
                     cancelButtonColor: '#d33',
-                    confirmButtonText: 'Yes, delete it!'
+                    confirmButtonText: @js(__('Yes, delete it!'))
                 }).then((result) => {
                     if (result.isConfirmed) {
                         $.ajax({
@@ -245,18 +245,18 @@
                                         $(this).remove();
                                         if ($('tbody tr').length === 0) {
                                             $('tbody').append(
-                                                '<tr id="empty-row"><td colspan="6" class="text-center">No products found.</td></tr>'
+                                                '<tr id="empty-row"><td colspan="6" class="text-center">' + @js(__('No products found.')) + '</td></tr>'
                                             );
                                         }
                                     });
                                 } else {
-                                    Swal.fire('Error', response.message ||
-                                        'Could not delete product.', 'error');
+                                    Swal.fire(@js(__('Error')), response.message ||
+                                        @js(__('Could not delete product.')), 'error');
                                 }
                             },
                             error: function(xhr) {
-                                Swal.fire('Error', xhr.responseJSON?.message ||
-                                    'Could not delete product.', 'error');
+                                Swal.fire(@js(__('Error')), xhr.responseJSON?.message ||
+                                    @js(__('Could not delete product.')), 'error');
                             }
                         });
                     }

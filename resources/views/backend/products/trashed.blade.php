@@ -4,9 +4,9 @@
 <div>
     <div class="block block-rounded">
         <div class="block-header d-flex align-items-center">
-            <h3 class="block-title">Deleted Products</h3>
+            <h3 class="block-title">{{ __('Deleted Products') }}</h3>
             <div class="block-options">
-                <a href="{{ route('products.index') }}" class="btn btn-alt-secondary btn-sm">Back to List</a>
+                <a href="{{ route('products.index') }}" class="btn btn-alt-secondary btn-sm">{{ __('Back to List') }}</a>
             </div>
         </div>
         <div class="block-content">
@@ -15,12 +15,12 @@
                     <thead>
                         <tr>
                             <th>#</th>
-                            <th>Product Name</th>
-                            <th>Company</th>
-                            <th>Group Name</th>
-                            <th>Image</th>
-                            <th>Deleted Date</th>
-                            <th class="text-center">Actions</th>
+                            <th>{{ __('Product Name') }}</th>
+                            <th>{{ __('Company') }}</th>
+                            <th>{{ __('Group Name') }}</th>
+                            <th>{{ __('Image') }}</th>
+                            <th>{{ __('Deleted Date') }}</th>
+                            <th class="text-center">{{ __('Actions') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -40,17 +40,17 @@
                                 </td>
                                 <td>{{ $product->deleted_at->format('d-M-y') }}</td>
                                 <td class="text-center">
-                                    <button type="button" class="btn btn-sm btn-alt-primary restore-product" data-id="{{ $product->id }}" title="Restore">
+                                    <button type="button" class="btn btn-sm btn-alt-primary restore-product" data-id="{{ $product->id }}" title="{{ __('Restore') }}">
                                         <i class="fa fa-undo"></i>
                                     </button>
-                                    <button type="button" class="btn btn-sm btn-alt-danger force-delete-product" data-id="{{ $product->id }}" title="Permanently Delete">
+                                    <button type="button" class="btn btn-sm btn-alt-danger force-delete-product" data-id="{{ $product->id }}" title="{{ __('Permanently Delete') }}">
                                         <i class="fa fa-trash"></i>
                                     </button>
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="text-center">No deleted products found.</td>
+                                <td colspan="7" class="text-center">{{ __('No deleted products found.') }}</td>
                             </tr>
                         @endforelse
                     </tbody>
@@ -70,13 +70,13 @@
             const row = $(this).closest('tr');
 
             Swal.fire({
-                title: 'Restore Product?',
-                text: "This product will be moved back to the active list.",
+                title: @js(__('Restore Product?')),
+                text: @js(__('This product will be moved back to the active list.')),
                 icon: 'question',
                 showCancelButton: true,
                 confirmButtonColor: '#3085d6',
                 cancelButtonColor: '#d33',
-                confirmButtonText: 'Yes, restore it!'
+                confirmButtonText: @js(__('Yes, restore it!'))
             }).then((result) => {
                 if (result.isConfirmed) {
                     $.ajax({
@@ -88,15 +88,15 @@
                                 row.fadeOut(400, function() {
                                     $(this).remove();
                                     if ($('tbody tr').length === 0) {
-                                        $('tbody').append('<tr><td colspan="7" class="text-center">No deleted products found.</td></tr>');
+                                        $('tbody').append('<tr><td colspan="7" class="text-center">' + @js(__('No deleted products found.')) + '</td></tr>');
                                     }
                                 });
                             } else {
-                                Swal.fire('Error', response.message || 'Could not restore product.', 'error');
+                                Swal.fire(@js(__('Error')), response.message || @js(__('Could not restore product.')), 'error');
                             }
                         },
                         error: function(xhr) {
-                            Swal.fire('Error', xhr.responseJSON?.message || 'Could not restore product.', 'error');
+                            Swal.fire(@js(__('Error')), xhr.responseJSON?.message || @js(__('Could not restore product.')), 'error');
                         }
                     });
                 }
@@ -109,13 +109,13 @@
             const row = $(this).closest('tr');
 
             Swal.fire({
-                title: 'Permanent Delete?',
-                text: "This action cannot be undone. The product will be permanently removed from the database.",
+                title: @js(__('Permanent Delete?')),
+                text: @js(__('This action cannot be undone. The product will be permanently removed from the database.')),
                 icon: 'warning',
                 showCancelButton: true,
                 confirmButtonColor: '#d33',
                 cancelButtonColor: '#aaa',
-                confirmButtonText: 'Yes, permanently delete it!'
+                confirmButtonText: @js(__('Yes, permanently delete it!'))
             }).then((result) => {
                 if (result.isConfirmed) {
                     $.ajax({
@@ -127,15 +127,15 @@
                                 row.fadeOut(400, function() {
                                     $(this).remove();
                                     if ($('tbody tr').length === 0) {
-                                        $('tbody').append('<tr><td colspan="7" class="text-center">No deleted products found.</td></tr>');
+                                        $('tbody').append('<tr><td colspan="7" class="text-center">' + @js(__('No deleted products found.')) + '</td></tr>');
                                     }
                                 });
                             } else {
-                                Swal.fire('Error', response.message || 'Could not permanently delete product.', 'error');
+                                Swal.fire(@js(__('Error')), response.message || @js(__('Could not permanently delete product.')), 'error');
                             }
                         },
                         error: function(xhr) {
-                            Swal.fire('Error', xhr.responseJSON?.message || 'Could not permanently delete product.', 'error');
+                            Swal.fire(@js(__('Error')), xhr.responseJSON?.message || @js(__('Could not permanently delete product.')), 'error');
                         }
                     });
                 }

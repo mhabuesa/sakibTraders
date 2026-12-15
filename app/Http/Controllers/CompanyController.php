@@ -24,7 +24,7 @@ class CompanyController extends Controller
     public function show(Company $company, CompanyAccountReportService $reports)
     {
         $summary = $reports->summaries('1900-01-01', now()->toDateString(), $company->id)->first();
-        $company->load(['payments' => fn ($query) => $query->latest('payment_date')->latest('id')->limit(15)]);
+        $company->load(['payments' => fn ($query) => $query->visible()->withVisibleAmount()->latest('payment_date')->latest('id')->limit(15)]);
 
         return view('backend.companies.show', compact('company', 'summary'));
     }
@@ -33,7 +33,7 @@ class CompanyController extends Controller
     {
         Company::create($request->validated());
 
-        return redirect()->route('companies.index')->with('success', 'Company created successfully.');
+        return redirect()->route('companies.index')->with('success', __('Company created successfully.'));
     }
 
     public function destroy($id)
@@ -41,10 +41,10 @@ class CompanyController extends Controller
         Company::findOrFail($id)->delete();
 
         if (request()->ajax()) {
-            return response()->json(['success' => true, 'message' => 'Company moved to trash.']);
+            return response()->json(['success' => true, 'message' => __('Company moved to trash.')]);
         }
 
-        return redirect()->route('companies.index')->with('success', 'Company moved to trash.');
+        return redirect()->route('companies.index')->with('success', __('Company moved to trash.'));
     }
 
     public function trashed()
@@ -59,10 +59,10 @@ class CompanyController extends Controller
         Company::onlyTrashed()->findOrFail($id)->restore();
 
         if (request()->ajax()) {
-            return response()->json(['success' => true, 'message' => 'Company restored successfully.']);
+            return response()->json(['success' => true, 'message' => __('Company restored successfully.')]);
         }
 
-        return redirect()->route('companies.trashed')->with('success', 'Company restored successfully.');
+        return redirect()->route('companies.trashed')->with('success', __('Company restored successfully.'));
     }
 
     public function forceDelete($id)
@@ -70,27 +70,27 @@ class CompanyController extends Controller
         $company = Company::onlyTrashed()->findOrFail($id);
 
         if ($company->products()->withTrashed()->exists()
-            || $company->purchaseInvoices()->exists()
+            || $company->purchaseInvoices()->withTrashed()->exists()
             || $company->commissionPayouts()->exists()
             || $company->commissionReceipts()->exists()
             || $company->payments()->exists()) {
             if (request()->ajax()) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Cannot permanently delete a company with associated products, invoices, or commission payouts.',
+                    'message' => __('Cannot permanently delete a company with associated products, invoices, or commission payouts.'),
                 ], 409);
             }
 
             return redirect()->route('companies.trashed')
-                ->with('error', 'Cannot permanently delete a company with associated products, invoices, or commission payouts.');
+                ->with('error', __('Cannot permanently delete a company with associated products, invoices, or commission payouts.'));
         }
 
         $company->forceDelete();
 
         if (request()->ajax()) {
-            return response()->json(['success' => true, 'message' => 'Company permanently deleted.']);
+            return response()->json(['success' => true, 'message' => __('Company permanently deleted.')]);
         }
 
-        return redirect()->route('companies.trashed')->with('success', 'Company permanently deleted.');
+        return redirect()->route('companies.trashed')->with('success', __('Company permanently deleted.'));
     }
 }

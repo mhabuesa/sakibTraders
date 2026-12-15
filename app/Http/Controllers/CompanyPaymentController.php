@@ -19,17 +19,17 @@ class CompanyPaymentController extends Controller
             'from' => 'nullable|date_format:Y-m-d',
             'to' => 'nullable|date_format:Y-m-d|after_or_equal:from',
         ], [
-            'company_id.exists' => 'সঠিক কোম্পানি নির্বাচন করুন।',
-            'from.date_format' => 'সঠিক শুরুর তারিখ নির্বাচন করুন।',
-            'to.date_format' => 'সঠিক শেষের তারিখ নির্বাচন করুন।',
-            'to.after_or_equal' => 'শেষের তারিখ শুরুর তারিখের আগে হতে পারবে না।',
+            'company_id.exists' => __('সঠিক কোম্পানি নির্বাচন করুন।'),
+            'from.date_format' => __('সঠিক শুরুর তারিখ নির্বাচন করুন।'),
+            'to.date_format' => __('সঠিক শেষের তারিখ নির্বাচন করুন।'),
+            'to.after_or_equal' => __('শেষের তারিখ শুরুর তারিখের আগে হতে পারবে না।'),
         ]);
         $query = CompanyPayment::query()
             ->when($filters['company_id'] ?? null, fn ($query, $companyId) => $query->where('company_id', $companyId))
             ->when($filters['from'] ?? null, fn ($query, $from) => $query->whereDate('payment_date', '>=', $from))
             ->when($filters['to'] ?? null, fn ($query, $to) => $query->whereDate('payment_date', '<=', $to));
-        $totalPaid = (clone $query)->sum('amount');
-        $payments = $query->with(['company', 'allocations.invoice'])
+        $totalPaid = (clone $query)->selectRaw('COALESCE(SUM('.CompanyPayment::VISIBLE_AMOUNT.'), 0) AS total')->value('total');
+        $payments = $query->visible()->withVisibleAmount()->with(['company', 'activeAllocations.invoice'])
             ->latest('payment_date')->latest('id')->paginate(15)->withQueryString();
 
         return view('backend.company-payments.index', [
@@ -58,6 +58,6 @@ class CompanyPaymentController extends Controller
         $service->create($request->validated());
 
         return redirect()->route('company-payments.index', ['company_id' => $request->validated('company_id')])
-            ->with('success', 'কোম্পানি পেমেন্টের তথ্য সংরক্ষিত হয়েছে।');
+            ->with('success', __('কোম্পানি পেমেন্টের তথ্য সংরক্ষিত হয়েছে।'));
     }
 }

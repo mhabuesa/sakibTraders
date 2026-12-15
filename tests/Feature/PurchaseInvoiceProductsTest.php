@@ -14,6 +14,30 @@ class PurchaseInvoiceProductsTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_product_details_links_to_its_purchase_invoice(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $company = Company::create(['name' => 'Company']);
+        $group = Group::create(['name' => 'Group']);
+        $product = Product::create(['name' => 'Product', 'company_id' => $company->id, 'group_id' => $group->id]);
+
+        $this->post(route('invoices.store'), [
+            'company_id' => $company->id,
+            'invoice_number' => 'INV-PRODUCT-1',
+            'invoice_date' => '2026-12-11',
+            'commission_rate' => 0,
+            'commission_type' => 'instant',
+            'items' => [['product_id' => $product->id, 'quantity' => 2, 'unit_price' => 75]],
+        ])->assertSessionHasNoErrors();
+
+        $invoice = PurchaseInvoice::where('invoice_number', 'INV-PRODUCT-1')->firstOrFail();
+        $this->get(route('products.show', $product))->assertOk()
+            ->assertSee('INV-PRODUCT-1')
+            ->assertSee('href="'.route('invoices.show', $invoice).'"', false)
+            ->assertSee('150.00');
+        $this->get(route('invoices.show', $invoice))->assertOk()->assertSee('INV-PRODUCT-1');
+    }
+
     public function test_flat_and_percentage_commissions_are_saved_with_correct_totals(): void
     {
         $this->actingAs(User::factory()->create());

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Company;
+use App\Models\CompanyPayment;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -11,6 +12,7 @@ class CompanyAccountReportService
     public function summaries(string $from, string $to, ?int $companyId = null): Collection
     {
         $invoices = DB::table('purchase_invoices')
+            ->whereNull('deleted_at')
             ->whereDate('invoice_date', '<=', $to)
             ->when($companyId, fn ($query) => $query->where('company_id', $companyId))
             ->select('company_id')
@@ -23,15 +25,17 @@ class CompanyAccountReportService
         $payments = DB::table('company_payments')->whereDate('payment_date', '<=', $to)
             ->when($companyId, fn ($query) => $query->where('company_id', $companyId))
             ->select('company_id')
-            ->selectRaw('SUM(CASE WHEN payment_date >= ? THEN amount ELSE 0 END) AS period_paid', [$from])
-            ->selectRaw('SUM(amount) AS total_paid')
+            ->selectRaw('SUM(CASE WHEN payment_date >= ? THEN '.CompanyPayment::VISIBLE_AMOUNT.' ELSE 0 END) AS period_paid', [$from])
+            ->selectRaw('SUM('.CompanyPayment::VISIBLE_AMOUNT.') AS total_paid')
             ->groupBy('company_id')->get()->keyBy('company_id');
-        $payouts = DB::table('commission_payouts')->whereDate('received_date', '<=', $to)
-            ->when($companyId, fn ($query) => $query->where('company_id', $companyId))
-            ->select('company_id')
-            ->selectRaw('SUM(CASE WHEN received_date >= ? THEN amount ELSE 0 END) AS period_received', [$from])
-            ->selectRaw('SUM(amount) AS total_received')
-            ->groupBy('company_id')->get()->keyBy('company_id');
+        $payouts = DB::table('commission_payouts')
+            ->join('purchase_invoices', 'purchase_invoices.id', '=', 'commission_payouts.purchase_invoice_id')
+            ->whereNull('purchase_invoices.deleted_at')->whereDate('commission_payouts.received_date', '<=', $to)
+            ->when($companyId, fn ($query) => $query->where('commission_payouts.company_id', $companyId))
+            ->select('commission_payouts.company_id')
+            ->selectRaw('SUM(CASE WHEN commission_payouts.received_date >= ? THEN commission_payouts.amount ELSE 0 END) AS period_received', [$from])
+            ->selectRaw('SUM(commission_payouts.amount) AS total_received')
+            ->groupBy('commission_payouts.company_id')->get()->keyBy('company_id');
 
         return Company::withTrashed()->when($companyId, fn ($query) => $query->whereKey($companyId))
             ->orderBy('name')->get()->map(function (Company $company) use ($invoices, $payments, $payouts) {

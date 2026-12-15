@@ -4,10 +4,10 @@
     <div>
         <div class="block block-rounded">
             <div class="block-header d-flex align-items-center">
-                <h3 class="block-title">Deleted Groups</h3>
+                <h3 class="block-title">{{ __('Deleted Groups') }}</h3>
                 <div class="block-options">
                     <a href="{{ route('groups.index') }}" class="btn btn-primary btn-sm">
-                        <i class="fa fa-arrow-left me-1"></i> All Groups
+                        <i class="fa fa-arrow-left me-1"></i> {{ __('All Groups') }}
                     </a>
                 </div>
             </div>
@@ -17,9 +17,9 @@
                         <thead>
                             <tr>
                                 <th>#</th>
-                                <th>Group Name</th>
-                                <th>Deleted Date</th>
-                                <th class="text-center">Actions</th>
+                                <th>{{ __('Group Name') }}</th>
+                                <th>{{ __('Deleted Date') }}</th>
+                                <th class="text-center">{{ __('Actions') }}</th>
                             </tr>
                         </thead>
                         <tbody id="trashed-groups-tbody">
@@ -41,7 +41,7 @@
                                 </tr>
                             @empty
                                 <tr id="empty-row">
-                                    <td colspan="4" class="text-center">No deleted groups found.</td>
+                                    <td colspan="4" class="text-center">{{ __('No deleted groups found.') }}</td>
                                 </tr>
                             @endforelse
                         </tbody>
@@ -60,13 +60,13 @@
                 const id = $(this).data('id');
                 const row = $(this).closest('tr');
                 Swal.fire({
-                    title: 'Restore Group?',
-                    text: "This will move the group back to the active list.",
+                    title: @js(__('Restore Group?')),
+                    text: @js(__('This will move the group back to the active list.')),
                     icon: 'question',
                     showCancelButton: true,
                     confirmButtonColor: '#3085d6',
                     cancelButtonColor: '#d33',
-                    confirmButtonText: 'Yes, restore it!'
+                    confirmButtonText: @js(__('Yes, restore it!'))
                 }).then((result) => {
                     if (result.isConfirmed) {
                         $.ajax({
@@ -80,17 +80,17 @@
                                         if ($('#trashed-groups-tbody tr')
                                             .length === 0) {
                                             $('#trashed-groups-tbody').append(
-                                                '<tr id="empty-row"><td colspan="4" class="text-center">No deleted groups found.</td></tr>'
+                                                '<tr id="empty-row"><td colspan="4" class="text-center">' + @js(__('No deleted groups found.')) + '</td></tr>'
                                                 );
                                         }
                                     });
                                 } else {
-                                    Swal.fire('Error', response.message ||
-                                        'Could not restore group.', 'error');
+                                    Swal.fire(@js(__('Error')), response.message ||
+                                        @js(__('Could not restore group.')), 'error');
                                 }
                             },
                             error: function() {
-                                Swal.fire('Error', 'Could not restore group.', 'error');
+                                Swal.fire(@js(__('Error')), @js(__('Could not restore group.')), 'error');
                             }
                         });
                     }
@@ -102,13 +102,13 @@
                 const id = $(this).data('id');
                 const row = $(this).closest('tr');
                 Swal.fire({
-                    title: 'Are you ABSOLUTELY sure?',
-                    text: "This record will be permanently removed from the database and cannot be restored!",
+                    title: @js(__('Are you ABSOLUTELY sure?')),
+                    text: @js(__('This record will be permanently removed from the database and cannot be restored!')),
                     icon: 'error',
                     showCancelButton: true,
                     confirmButtonColor: '#d33',
                     cancelButtonColor: '#3085d6',
-                    confirmButtonText: 'Yes, permanently delete it!'
+                    confirmButtonText: @js(__('Yes, permanently delete it!'))
                 }).then((result) => {
                     if (result.isConfirmed) {
                         $.ajax({
@@ -122,19 +122,19 @@
                                         if ($('#trashed-groups-tbody tr')
                                             .length === 0) {
                                             $('#trashed-groups-tbody').append(
-                                                '<tr id="empty-row"><td colspan="4" class="text-center">No deleted groups found.</td></tr>'
+                                                '<tr id="empty-row"><td colspan="4" class="text-center">' + @js(__('No deleted groups found.')) + '</td></tr>'
                                                 );
                                         }
                                     });
                                 } else {
-                                    Swal.fire('Error', response.message ||
-                                        'Could not permanently delete group.',
+                                    Swal.fire(@js(__('Error')), response.message ||
+                                        @js(__('Could not permanently delete group.')),
                                         'error');
                                 }
                             },
                             error: function() {
-                                Swal.fire('Error',
-                                    'Could not permanently delete group.', 'error');
+                                Swal.fire(@js(__('Error')),
+                                    @js(__('Could not permanently delete group.')), 'error');
                             }
                         });
                     }
