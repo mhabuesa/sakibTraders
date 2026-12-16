@@ -11,7 +11,8 @@ class SetLocale
 {
     public function handle(Request $request, Closure $next): Response
     {
-        $locale = $request->session()->get('locale', 'bn');
+        $key = $request->routeIs('home', 'store.*') ? 'store_locale' : 'locale';
+        $locale = $request->session()->get($key, 'bn');
         App::setLocale(in_array($locale, ['bn', 'en'], true) ? $locale : 'bn');
 
         return $next($request);

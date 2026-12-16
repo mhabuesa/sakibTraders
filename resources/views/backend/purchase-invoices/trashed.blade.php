@@ -40,11 +40,13 @@
                                             @method('PUT')
                                             <button type="submit" class="btn btn-sm btn-alt-success">{{ __('invoices.restore') }}</button>
                                         </form>
+                                        @can('delete-records')
                                         <form method="POST" action="{{ route('invoices.forceDelete', $invoice->id) }}" class="d-inline js-invoice-confirm" data-confirm="{{ __('invoices.confirm_delete') }}">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="btn btn-sm btn-alt-danger">{{ __('invoices.force_delete') }}</button>
                                         </form>
+                                        @endcan
                                     </td>
                                 </tr>
                             @empty

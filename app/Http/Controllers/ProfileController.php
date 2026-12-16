@@ -6,9 +6,7 @@ use App\Models\User;
 use App\Traits\ImageSaveTrait;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Redirect;
 
 class ProfileController extends Controller
 {
@@ -59,20 +57,7 @@ class ProfileController extends Controller
      */
     public function destroy(Request $request): RedirectResponse
     {
-        $request->validateWithBag('userDeletion', [
-            'password' => ['required', 'current_password'],
-        ]);
-
-        $user = $request->user();
-
-        Auth::logout();
-
-        $user->delete();
-
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
-
-        return Redirect::to('/');
+        abort(403, __('users.self_delete_forbidden'));
     }
 
     /**
@@ -80,6 +65,7 @@ class ProfileController extends Controller
      */
     public function update(Request $request, User $profile)
     {
+        abort_unless($request->user()->is($profile), 403);
         $user = $profile;
 
         // Validate the request
@@ -109,6 +95,7 @@ class ProfileController extends Controller
 
     public function profile_password(Request $request, User $profile)
     {
+        abort_unless($request->user()->is($profile), 403);
         // Validate the request
         $request->validate([
             'current_password' => 'required',

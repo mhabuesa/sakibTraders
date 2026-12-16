@@ -34,7 +34,7 @@ class PurchaseInvoiceTrashTest extends TestCase
     public function test_unsettled_invoice_can_be_trashed_restored_and_permanently_deleted(): void
     {
         $this->travelTo(now()->setDate(2026, 3, 1));
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->create(['is_admin' => true]));
         $company = Company::create(['name' => 'Company']);
         $group = Group::create(['name' => 'Group']);
         $product = Product::create(['name' => 'Product', 'company_id' => $company->id, 'group_id' => $group->id]);
@@ -78,7 +78,7 @@ class PurchaseInvoiceTrashTest extends TestCase
     public function test_shared_payment_and_commission_are_excluded_restored_and_adjusted_on_permanent_deletion(): void
     {
         $this->travelTo(now()->setDate(2026, 3, 1));
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->create(['is_admin' => true]));
         $company = Company::create(['name' => 'Company']);
         $group = Group::create(['name' => 'Group']);
         $product = Product::create(['name' => 'Product', 'company_id' => $company->id, 'group_id' => $group->id]);
@@ -126,7 +126,7 @@ class PurchaseInvoiceTrashTest extends TestCase
 
     public function test_trashed_invoice_prevents_company_permanent_deletion(): void
     {
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->create(['is_admin' => true]));
         $company = Company::create(['name' => 'Company']);
         $invoice = PurchaseInvoice::create([
             'company_id' => $company->id, 'invoice_number' => 'ORPHAN-TEST', 'invoice_date' => '2026-01-01',
@@ -143,7 +143,7 @@ class PurchaseInvoiceTrashTest extends TestCase
 
     public function test_permanent_deletion_removes_transactions_only_linked_to_invoice(): void
     {
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->create(['is_admin' => true]));
         $company = Company::create(['name' => 'Company']);
         $group = Group::create(['name' => 'Group']);
         $product = Product::create(['name' => 'Product', 'company_id' => $company->id, 'group_id' => $group->id]);
@@ -168,7 +168,7 @@ class PurchaseInvoiceTrashTest extends TestCase
     public function test_instant_commission_is_excluded_and_restored(): void
     {
         $this->travelTo(now()->setDate(2026, 3, 1));
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->create(['is_admin' => true]));
         $company = Company::create(['name' => 'Company']);
         $group = Group::create(['name' => 'Group']);
         $product = Product::create(['name' => 'Product', 'company_id' => $company->id, 'group_id' => $group->id]);
@@ -184,7 +184,7 @@ class PurchaseInvoiceTrashTest extends TestCase
 
     public function test_permanent_deletion_rolls_back_when_linked_amounts_are_inconsistent(): void
     {
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->create(['is_admin' => true]));
         $company = Company::create(['name' => 'Company']);
         $group = Group::create(['name' => 'Group']);
         $product = Product::create(['name' => 'Product', 'company_id' => $company->id, 'group_id' => $group->id]);

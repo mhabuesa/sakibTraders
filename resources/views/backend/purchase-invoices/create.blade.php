@@ -63,6 +63,8 @@
             const productsUrl = @json(route('invoices.products'));
             const oldItems = @json($oldItems);
             const oldProducts = @json($oldProducts);
+            const protectedCounts = @json($existingProductCounts ?? []);
+            const canRemoveSavedItems = @js(auth()->user()->can('delete-records'));
             let nextIndex = 0;
             let request = null;
             let searchTimer = null;
@@ -113,7 +115,7 @@
                 updateTotals();
             }
 
-            function addItem(product, quantity = '1', unitPrice = '', mergeExisting = true) {
+            function addItem(product, quantity = '1', unitPrice = '', mergeExisting = true, savedItem = false) {
                 const existing = $('#items-table tbody tr').filter(function() {
                     return String($(this).data('product-id')) === String(product.id);
                 });
@@ -138,7 +140,11 @@
                 row.append(productCell);
                 row.append($('<td>').append($('<input type="number" min="0.001" max="999999999.999" step="0.001" required class="form-control">').attr('aria-label', @js(__('পরিমাণ'))).attr('name', `items[${index}][quantity]`).val(quantity)));
                 row.append($('<td>').append($('<input type="number" min="0" max="999999999999.99" step="0.01" required class="form-control">').attr('aria-label', @js(__('একক দাম'))).attr('name', `items[${index}][unit_price]`).val(unitPrice)));
-                row.append($('<td>').append($('<button type="button" class="btn btn-sm btn-alt-danger remove-item">').text(@js(__('বাদ দিন')))));
+                const actionCell = $('<td>');
+                if (!savedItem || canRemoveSavedItems) {
+                    actionCell.append($('<button type="button" class="btn btn-sm btn-alt-danger remove-item">').text(@js(__('বাদ দিন'))));
+                }
+                row.append(actionCell);
                 $('#items-table tbody').append(row);
                 $('#cart-message').text('');
                 updateEmptyCart();
@@ -255,7 +261,9 @@
             Object.values(oldItems).forEach(function(item) {
                 if (!item || !item.product_id) return;
                 const product = oldProducts[item.product_id];
-                addItem({ id: item.product_id, name: product ? product.name : @js(__('পণ্যটি পাওয়া যাচ্ছে না')) }, item.quantity, item.unit_price, false);
+                const savedItem = (protectedCounts[item.product_id] || 0) > 0;
+                if (savedItem) protectedCounts[item.product_id]--;
+                addItem({ id: item.product_id, name: product ? product.name : @js(__('পণ্যটি পাওয়া যাচ্ছে না')) }, item.quantity, item.unit_price, false, savedItem);
             });
             updateEmptyCart();
             updateCommissionBasis();

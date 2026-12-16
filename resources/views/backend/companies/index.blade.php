@@ -42,6 +42,7 @@
                                                 <a href="{{ route('company-payments.index', ['company_id' => $company->id]) }}" class="btn btn-sm btn-alt-success">{{ __('পেমেন্ট') }}</a>
                                                 <a href="{{ route('commission-receipts.index', ['company_id' => $company->id]) }}" class="btn btn-sm btn-alt-info">{{ __('কমিশন প্রাপ্তি') }}</a>
                                                 <a href="" class="btn btn-sm btn-primary"> <i class="fas fa-pencil"></i> </a>
+                                                @can('delete-records')
                                                 <form method="POST" action="{{ route('companies.destroy', $company->id) }}" class="d-inline js-company-confirm"
                                                     data-title="{{ __('Move company to trash?') }}" data-text="You can restore this company later."
                                                     data-icon="warning" data-confirm-text="Yes, move to trash!">
@@ -49,6 +50,7 @@
                                                     @method('DELETE')
                                                     <button type="submit" class="btn btn-sm btn-danger" title="{{ __('Move to trash') }}" aria-label="Move {{ $company->name }} to trash"><i class="fas fa-trash"></i></button>
                                                 </form>
+                                                @endcan
                                             </td>
                                         </tr>
                                     @empty

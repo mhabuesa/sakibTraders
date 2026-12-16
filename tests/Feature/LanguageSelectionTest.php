@@ -38,6 +38,42 @@ class LanguageSelectionTest extends TestCase
             ->assertSessionHas('locale', 'en');
     }
 
+    public function test_storefront_and_backend_language_choices_are_independent(): void
+    {
+        $this->withoutVite();
+        $this->actingAs(User::factory()->create());
+
+        $this->withSession(['locale' => 'en'])->get(route('home'))
+            ->assertOk()->assertSee('lang="bn"', false)
+            ->assertSee('action="'.route('store.language.update').'"', false);
+        $this->get(route('dashboard'))->assertOk()->assertSee('lang="en"', false)
+            ->assertSee('action="'.route('language.update').'"', false);
+
+        $this->from(route('home'))->post(route('store.language.update'), ['locale' => 'en'])
+            ->assertRedirect(route('home'))->assertSessionHas('store_locale', 'en')->assertSessionHas('locale', 'en');
+        $this->from(route('dashboard'))->post(route('language.update'), ['locale' => 'bn'])
+            ->assertRedirect(route('dashboard'))->assertSessionHas('locale', 'bn')->assertSessionHas('store_locale', 'en');
+
+        $this->get(route('store.index'))->assertOk()->assertSee('lang="en"', false);
+        $this->get(route('store.inquiry'))->assertOk()->assertSee('lang="en"', false);
+        $this->get(route('dashboard'))->assertOk()->assertSee('lang="bn"', false);
+
+        $this->from(route('home'))->post(route('store.language.update'), ['locale' => 'bn'])
+            ->assertSessionHas('store_locale', 'bn')->assertSessionHas('locale', 'bn');
+        $this->from(route('dashboard'))->post(route('language.update'), ['locale' => 'en'])
+            ->assertSessionHas('locale', 'en')->assertSessionHas('store_locale', 'bn');
+        $this->get(route('home'))->assertOk()->assertSee('lang="bn"', false);
+        $this->get(route('dashboard'))->assertOk()->assertSee('lang="en"', false);
+    }
+
+    public function test_invalid_storefront_language_preserves_both_preferences(): void
+    {
+        $this->withSession(['locale' => 'en', 'store_locale' => 'bn'])->from(route('home'))
+            ->post(route('store.language.update'), ['locale' => 'fr'])
+            ->assertRedirect(route('home'))->assertSessionHasErrors('locale')
+            ->assertSessionHas('locale', 'en')->assertSessionHas('store_locale', 'bn');
+    }
+
     public function test_invoice_status_and_commission_type_use_the_selected_language(): void
     {
         $this->actingAs(User::factory()->create());
@@ -88,7 +124,7 @@ class LanguageSelectionTest extends TestCase
 
     public function test_ajax_messages_follow_the_selected_language(): void
     {
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->create(['is_admin' => true]));
         $company = Company::create(['name' => 'Acme']);
         $this->withSession(['locale' => 'bn'])->withHeaders(['X-Requested-With' => 'XMLHttpRequest'])
             ->delete(route('companies.destroy', $company))

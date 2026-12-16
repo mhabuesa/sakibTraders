@@ -33,10 +33,12 @@
                                             data-id="{{ $group->id }}">
                                             <i class="fa fa-edit"></i>
                                         </button>
+                                        @can('delete-records')
                                         <button type="button" class="btn btn-sm btn-alt-danger delete-group"
                                             data-id="{{ $group->id }}">
                                             <i class="fa fa-trash"></i>
                                         </button>
+                                        @endcan
                                     </td>
                                 </tr>
                             @empty

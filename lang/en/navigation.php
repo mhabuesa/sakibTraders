@@ -27,5 +27,6 @@ return [
     'all_products' => 'All products',
     'new_product' => 'New product',
     'deleted_products' => 'Deleted products',
+    'users' => 'Users',
     'guide' => 'User guide',
 ];

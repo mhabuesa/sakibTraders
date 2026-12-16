@@ -16,7 +16,7 @@ class CompanyTrashTest extends TestCase
 
     public function test_ajax_actions_return_success_and_update_the_company(): void
     {
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->create(['is_admin' => true]));
         $company = Company::create(['name' => 'Ajax Company']);
         $headers = ['X-Requested-With' => 'XMLHttpRequest'];
 
@@ -36,7 +36,7 @@ class CompanyTrashTest extends TestCase
 
     public function test_ajax_permanent_deletion_reports_linked_records_without_deleting(): void
     {
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->create(['is_admin' => true]));
         $company = Company::create(['name' => 'Linked Company']);
         $group = Group::create(['name' => 'Group']);
         Product::create(['name' => 'Product', 'group_id' => $group->id, 'company_id' => $company->id]);
@@ -53,7 +53,7 @@ class CompanyTrashTest extends TestCase
 
     public function test_company_can_be_trashed_restored_and_permanently_deleted(): void
     {
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->create(['is_admin' => true]));
         $company = Company::create(['name' => 'Example Company']);
 
         $this->get(route('companies.index'))->assertOk()->assertSee(route('companies.destroy', $company->id));
@@ -76,7 +76,7 @@ class CompanyTrashTest extends TestCase
 
     public function test_linked_records_are_preserved_and_prevent_permanent_deletion(): void
     {
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->create(['is_admin' => true]));
         $company = Company::create(['name' => 'Historical Company']);
         $group = Group::create(['name' => 'Group']);
         $product = Product::create(['name' => 'Product', 'group_id' => $group->id, 'company_id' => $company->id]);
@@ -112,7 +112,7 @@ class CompanyTrashTest extends TestCase
 
     public function test_a_trashed_product_alone_prevents_permanent_deletion(): void
     {
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->create(['is_admin' => true]));
         $company = Company::create(['name' => 'Product Company']);
         $group = Group::create(['name' => 'Group']);
         $product = Product::create(['name' => 'Product', 'group_id' => $group->id, 'company_id' => $company->id]);
@@ -125,7 +125,7 @@ class CompanyTrashTest extends TestCase
 
     public function test_deleted_company_cannot_be_used_for_new_products_or_invoices(): void
     {
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->create(['is_admin' => true]));
         $company = Company::create(['name' => 'Deleted Company']);
         $group = Group::create(['name' => 'Group']);
         $product = Product::create(['name' => 'Product', 'group_id' => $group->id, 'company_id' => $company->id]);

@@ -50,11 +50,13 @@
                                     <td><span class="badge bg-secondary">{{ in_array($invoice->status, ['paid', 'partial', 'unpaid'], true) ? __('invoices.'.$invoice->status) : $invoice->status }}</span></td>
                                     <td>
                                         <a href="{{ route('invoices.edit', $invoice) }}" class="btn btn-sm btn-primary fa fa-edit" aria-label="{{ __('invoices.edit') }}" title="{{ __('invoices.edit') }}"></a>
+                                        @can('delete-records')
                                         <form method="POST" action="{{ route('invoices.destroy', $invoice) }}" class="d-inline js-invoice-confirm" data-confirm="{{ __('invoices.confirm_trash') }}">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="btn btn-sm btn-alt-danger" title="{{ __('invoices.trash') }}" aria-label="{{ __('invoices.trash') }}"><i class="fa fa-trash"></i></button>
                                         </form>
+                                        @endcan
                                     </td>
                                 </tr>
                             @empty

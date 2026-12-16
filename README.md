@@ -29,6 +29,18 @@ Laravel is accessible, powerful, and provides tools required for large, robust a
 - The company payment migration cannot be rolled back while payment records exist, to avoid losing the grouping of allocations.
 - Record deferred commission from a company under Commission Receipts. Each receipt is allocated oldest-invoice-first to deferred commissions on invoices dated no later than the receipt date; already recorded receipts are excluded, even if they have a later date. Existing invoice commission records are migrated to receipts. The receipt migration cannot be rolled back while receipts exist.
 
+## User administration
+
+Public registration is disabled. After migrating an existing installation, its users default to the regular user role; an operator must promote the intended first administrator from a trusted console. For example, run `php artisan tinker` and execute `App\Models\User::where('email', 'ADMIN_EMAIL')->firstOrFail()->forceFill(['is_admin' => true])->save();`, replacing `ADMIN_EMAIL` with an existing account's email. On a new installation, first create an account securely through the console, then promote it in the same way. Administrators can subsequently create and manage users from the sidebar; the last administrator cannot be demoted, and users cannot delete their own account. Only administrators can delete records or move them to trash; regular users retain their existing create, edit and restore permissions.
+
+## Public storefront
+
+Run `npm ci` and `npm run build` to build the public storefront assets. The storefront displays active products from active groups and companies. The current product records do not include retail price, stock, variants, crop or symptom tags, expiry or application instructions; customers are asked to confirm these details rather than being shown invented information. Crop links open a WhatsApp advice request, while the catalog supports searching and filtering by existing product, company and group data.
+
+The order list is kept in the visitor's browser and the inquiry form opens WhatsApp with the entered details; no order is submitted to or stored on the server. The dosage helper only multiplies a rate entered from a product label by water volume and is not an application recommendation. Update the phone/WhatsApp number in the storefront views and their JavaScript configuration if the business number changes. The crop and hero photographs are loaded from Unsplash and require an internet connection.
+
+The storefront and backend remember language preferences separately in the session. Both default to Bangla; the existing backend preference is preserved.
+
 ## Learning Laravel
 
 Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.

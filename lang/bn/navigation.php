@@ -27,5 +27,6 @@ return [
     'all_products' => 'সব পণ্য',
     'new_product' => 'নতুন পণ্য',
     'deleted_products' => 'মুছে ফেলা পণ্য',
+    'users' => 'ইউজার',
     'guide' => 'নির্দেশিকা',
 ];

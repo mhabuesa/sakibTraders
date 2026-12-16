@@ -129,12 +129,13 @@ class PurchaseInvoiceController extends Controller
             'groups' => $groups,
             'oldItems' => $oldItems,
             'oldProducts' => $oldProducts,
+            'existingProductCounts' => $purchaseInvoice->items->countBy('product_id'),
         ]);
     }
 
     public function update(UpdatePurchaseInvoiceRequest $request, PurchaseInvoice $purchaseInvoice, PurchaseInvoiceService $service)
     {
-        $invoice = $service->update($purchaseInvoice, $request->validated());
+        $invoice = $service->update($purchaseInvoice, $request->validated(), $request->user()->can('delete-records'));
 
         return redirect()->route('invoices.show', $invoice)->with('success', __('বিলের তথ্য হালনাগাদ করা হয়েছে।'));
     }

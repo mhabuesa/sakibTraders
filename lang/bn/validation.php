@@ -19,6 +19,7 @@ return [
     'image' => ':attribute অবশ্যই ছবি হতে হবে।',
     'in' => 'নির্বাচিত :attribute সঠিক নয়।',
     'integer' => ':attribute পূর্ণসংখ্যা হতে হবে।',
+    'lowercase' => ':attribute ছোট হাতের অক্ষরে লিখুন।',
     'max' => [
         'numeric' => ':attribute সর্বোচ্চ :max হতে পারবে।',
         'string' => ':attribute সর্বোচ্চ :max অক্ষরের হতে পারবে।',
@@ -42,6 +43,7 @@ return [
         'name' => 'নাম',
         'email' => 'ইমেইল',
         'password' => 'পাসওয়ার্ড',
+        'role' => 'ভূমিকা',
         'current_password' => 'বর্তমান পাসওয়ার্ড',
         'company_id' => 'কোম্পানি',
         'group_id' => 'গ্রুপ',

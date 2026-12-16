@@ -10,23 +10,30 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PurchaseInvoiceController;
+use App\Http\Controllers\UserController;
+use App\Http\Controllers\StorefrontController;
+use App\Http\Middleware\RestrictDeletionToAdmins;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+Route::get('/', [StorefrontController::class, 'home'])->name('home');
+Route::get('/shop', [StorefrontController::class, 'index'])->name('store.index');
+Route::get('/shop/{product}', [StorefrontController::class, 'show'])->name('store.show');
+Route::get('/order-inquiry', [StorefrontController::class, 'inquiry'])->name('store.inquiry');
 
-Route::post('/language', function (Request $request) {
+$changeLanguage = function (Request $request) {
     $data = $request->validate(['locale' => ['required', Rule::in(['bn', 'en'])]]);
-    $request->session()->put('locale', $data['locale']);
+    $key = $request->routeIs('store.*') ? 'store_locale' : 'locale';
+    $request->session()->put($key, $data['locale']);
 
     return back();
-})->name('language.update');
+};
+Route::post('/language', $changeLanguage)->name('language.update');
+Route::post('/store/language', $changeLanguage)->name('store.language.update');
 
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', RestrictDeletionToAdmins::class])->group(function () {
     Route::controller(HomeController::class)->group(function () {
         Route::get('/dashboard', 'dashboard')->name('dashboard');
     });
@@ -99,6 +106,17 @@ Route::middleware('auth')->group(function () {
         Route::put('/restore/{id}', 'restore')->name('restore');
         Route::delete('/force-delete/{id}', 'forceDelete')->name('forceDelete');
         Route::get('/{id}', 'show')->name('show');
+    });
+
+
+    // User Routes
+    Route::controller(UserController::class)->middleware('can:manage-users')->prefix('users')->name('users.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/create', 'create')->name('create');
+        Route::post('/store', 'store')->name('store');
+        Route::get('/edit/{id}', 'edit')->name('edit');
+        Route::put('/update/{id}', 'update')->name('update');
+        Route::delete('/destroy/{id}', 'destroy')->name('destroy');
     });
 
 

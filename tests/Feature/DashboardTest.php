@@ -116,7 +116,7 @@ class DashboardTest extends TestCase
     {
         $this->actingAs(User::factory()->create());
 
-        $this->withSession(['locale' => 'bn'])->get('/')->assertOk()->assertSee('ড্যাশবোর্ড');
-        $this->withSession(['locale' => 'en'])->get('/')->assertOk()->assertSee('Dashboard');
+        $this->withSession(['store_locale' => 'bn'])->get('/')->assertOk()->assertSee('ড্যাশবোর্ড');
+        $this->withSession(['store_locale' => 'en'])->get('/')->assertOk()->assertSee('Dashboard');
     }
 }

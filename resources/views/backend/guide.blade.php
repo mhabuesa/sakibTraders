@@ -30,6 +30,7 @@
                             <li class="mb-2"><a href="#reports">কোম্পানি ও কমিশন প্রতিবেদন</a></li>
                             <li class="mb-2"><a href="#trash">মুছে ফেলা ও পুনরুদ্ধার</a></li>
                             <li class="mb-2"><a href="#profile">প্রোফাইল ও নিরাপত্তা</a></li>
+                            <li class="mb-2"><a href="#users">ব্যবহারকারী ব্যবস্থাপনা</a></li>
                             <li class="mb-2"><a href="#troubleshooting">সাধারণ সমস্যা ও সীমাবদ্ধতা</a></li>
                         </ul>
                     </div>
@@ -166,6 +167,14 @@
                     </div>
                 </section>
 
+                <section id="users" class="block block-rounded">
+                    <div class="block-header block-header-default"><h2 class="block-title">ব্যবহারকারী ব্যবস্থাপনা</h2></div>
+                    <div class="block-content">
+                        <p>অ্যাডমিন মেনুর ব্যবহারকারীর তালিকা থেকে নতুন অ্যাকাউন্ট তৈরি, তথ্য ও ভূমিকা পরিবর্তন বা স্থায়ীভাবে মুছে ফেলতে পারবেন। নতুন পাসওয়ার্ড না দিলে পুরোনো পাসওয়ার্ড অপরিবর্তিত থাকে।</p>
+                        <p>নিজের অ্যাকাউন্ট মুছে ফেলা যায় না এবং অন্তত একজন অ্যাডমিন থাকতে হবে। নতুন অ্যাকাউন্ট শুধু অ্যাডমিন তৈরি করতে পারেন।</p>
+                        <p>কোম্পানি, পণ্য, গ্রুপ বা বিল মুছে ফেলা এবং সংরক্ষিত বিল থেকে পণ্য বাদ দেওয়ার অনুমতি শুধু অ্যাডমিনের আছে। সাধারণ ব্যবহারকারী তথ্য দেখতে ও সম্পাদনা করতে পারবেন।</p>
+                    </div>
+                </section>
                 <section id="profile" class="block block-rounded">
                     <div class="block-header block-header-default"><h2 class="block-title">১০. প্রোফাইল ও নিরাপত্তা</h2></div>
                     <div class="block-content">

@@ -221,6 +221,14 @@
                     </ul>
                 </li>
 
+                @can('manage-users')
+                <li class="nav-main-item">
+                    <a class="nav-main-link {{ request()->routeIs('users.*') ? 'active' : '' }}" href="{{ route('users.index') }}">
+                        <i class="nav-main-link-icon fas fa-users"></i>
+                        <span class="nav-main-link-name">{{ __('navigation.users') }}</span>
+                    </a>
+                </li>
+                @endcan
                 <li class="nav-main-item">
                     <a class="nav-main-link {{ request()->routeIs('guide') ? 'active' : '' }}"
                         href="{{ route('guide') }}">

@@ -43,9 +43,11 @@
                                     <button type="button" class="btn btn-sm btn-alt-primary restore-product" data-id="{{ $product->id }}" title="{{ __('Restore') }}">
                                         <i class="fa fa-undo"></i>
                                     </button>
+                                    @can('delete-records')
                                     <button type="button" class="btn btn-sm btn-alt-danger force-delete-product" data-id="{{ $product->id }}" title="{{ __('Permanently Delete') }}">
                                         <i class="fa fa-trash"></i>
                                     </button>
+                                    @endcan
                                 </td>
                             </tr>
                         @empty

@@ -41,6 +41,7 @@
                                             @method('PUT')
                                             <button type="submit" class="btn btn-sm btn-alt-success" title="{{ __('Restore') }}" aria-label="Restore {{ $company->name }}"><i class="fa fa-undo"></i></button>
                                         </form>
+                                        @can('delete-records')
                                         <form method="POST" action="{{ route('companies.forceDelete', $company->id) }}" class="d-inline js-company-confirm"
                                             data-title="{{ __('Permanently delete company?') }}" data-text="This cannot be undone."
                                             data-icon="error" data-confirm-text="Yes, permanently delete it!">
@@ -48,6 +49,7 @@
                                             @method('DELETE')
                                             <button type="submit" class="btn btn-sm btn-alt-danger" title="Permanently delete" aria-label="Permanently delete {{ $company->name }}"><i class="fa fa-trash"></i></button>
                                         </form>
+                                        @endcan
                                     </td>
                                 </tr>
                             @empty

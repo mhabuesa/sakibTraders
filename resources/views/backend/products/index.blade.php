@@ -47,10 +47,12 @@
                                             data-id="{{ $product->id }}" title="{{ __('Edit') }}">
                                             <i class="fa fa-edit"></i>
                                         </button>
+                                        @can('delete-records')
                                         <button type="button" class="btn btn-sm btn-alt-danger delete-product"
                                             data-id="{{ $product->id }}" title="{{ __('Delete') }}">
                                             <i class="fa fa-trash"></i>
                                         </button>
+                                        @endcan
                                     </td>
                                 </tr>
                             @empty

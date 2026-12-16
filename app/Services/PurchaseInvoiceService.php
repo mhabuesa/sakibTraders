@@ -132,9 +132,9 @@ class PurchaseInvoiceService
         });
     }
 
-    public function update(PurchaseInvoice $invoice, array $data): PurchaseInvoice
+    public function update(PurchaseInvoice $invoice, array $data, bool $canDeleteItems): PurchaseInvoice
     {
-        return DB::transaction(function () use ($invoice, $data) {
+        return DB::transaction(function () use ($invoice, $data, $canDeleteItems) {
             $company = Company::withTrashed()->lockForUpdate()->findOrFail($invoice->company_id);
             $invoice = PurchaseInvoice::query()->lockForUpdate()->findOrFail($invoice->id);
             if ((int) $invoice->company_id !== (int) $company->id || (int) $data['company_id'] !== (int) $invoice->company_id) {
@@ -142,6 +142,15 @@ class PurchaseInvoiceService
             }
 
             $existingProductIds = $invoice->items()->pluck('product_id')->all();
+            if (! $canDeleteItems) {
+                $existingCounts = array_count_values($existingProductIds);
+                $newCounts = array_count_values(array_map('intval', array_column($data['items'], 'product_id')));
+                foreach ($existingCounts as $productId => $count) {
+                    if (($newCounts[$productId] ?? 0) < $count) {
+                        throw ValidationException::withMessages(['items' => __('users.cannot_remove_invoice_item')]);
+                    }
+                }
+            }
             [$gross, $commission, $netPayable, $items] = $this->calculate($data, $existingProductIds, $company->trashed());
             $paidAmount = (int) round((float) $invoice->paid_amount * 100);
             $received = (int) round((float) $invoice->commissionPayouts()->sum('amount') * 100);
