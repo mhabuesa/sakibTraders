@@ -20,8 +20,8 @@
                         <label class="field-label">{{ __('store.quantity') }}<input name="quantity" type="number" min="1" max="9999" step="1" value="1" required></label>
                     </div>
                     <div class="mt-6 flex flex-wrap gap-3">
-                        <button class="button button-green" type="submit">{{ __('store.add_order') }} +</button>
-                        <a class="button button-soft" href="https://wa.me/8801728689080?text={{ rawurlencode($product->name) }}" target="_blank" rel="noopener noreferrer" data-direct-order>{{ __('store.whatsapp_order') }} ↗</a>
+                        <button class="button button-green" type="submit"><span class="button-label">{{ __('store.add_order') }}</span><span class="button-icon" aria-hidden="true">+</span></button>
+                        <a class="button button-soft" href="https://wa.me/8801728689080?text={{ rawurlencode($product->name) }}" target="_blank" rel="noopener noreferrer" data-direct-order><span class="button-label">{{ __('store.whatsapp_order') }}</span><span class="button-icon" aria-hidden="true">↗</span></a>
                     </div>
                     <p class="mt-3 text-sm text-green-700" role="status" data-added-message></p>
                 </form>
@@ -33,7 +33,7 @@
             <form class="grid gap-4 sm:grid-cols-2" data-calculator-form>
                 <label class="field-label">{{ __('store.rate') }}<input name="rate" type="number" min="0.000001" step="any" required></label>
                 <label class="field-label">{{ __('store.water') }}<input name="water" type="number" min="0.000001" step="any" required></label>
-                <button class="button button-green sm:col-span-2" type="submit">{{ __('store.calculate') }}</button>
+                <button class="button button-green sm:col-span-2" type="submit"><span class="button-label">{{ __('store.calculate') }}</span></button>
                 <p class="font-semibold sm:col-span-2" role="status" data-calculator-result></p>
             </form>
         </div>

@@ -43,7 +43,7 @@
                 <form action="{{ route('store.index') }}" method="GET" class="header-search-form">
                     <label class="sr-only" for="header-search">{{ __('store.search') }}</label>
                     <input id="header-search" name="q" maxlength="100" placeholder="{{ __('store.search_placeholder') }}">
-                    <button class="button button-green" type="submit">{{ __('store.search') }}</button>
+                    <button class="button button-green" type="submit"><span class="button-label">{{ __('store.search') }}</span></button>
                 </form>
             </details>
             <a href="{{ route('store.inquiry') }}" class="order-link" aria-label="{{ __('store.order') }}">
@@ -66,7 +66,7 @@
     <footer class="footer">
         <div class="shell grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-3">
             <div><a href="{{ route('home') }}" class="brand footer-brand"><span class="brand-mark" aria-hidden="true">✳</span><span><strong>{{ __('store.brand') }}</strong><small>{{ __('store.brand_sub') }}</small></span></a><p class="mt-5 max-w-xs leading-7 text-white/65">{{ __('store.footer_desc') }}</p></div>
-            <div><h2 class="footer-heading">{{ __('store.quick_links') }}</h2><div class="mt-4 grid gap-3 text-white/70"><a href="{{ route('store.index') }}">{{ __('store.products') }}</a><a href="{{ route('home') }}#advice">{{ __('store.advisory') }}</a><a href="{{ route('store.inquiry') }}">{{ __('store.wholesale') }}</a>@auth<a href="{{ route('dashboard') }}">{{ __('store.dashboard') }}</a>@else<a href="{{ route('login') }}">{{ __('store.login') }}</a>@endauth</div></div>
+            <div><h2 class="footer-heading">{{ __('store.quick_links') }}</h2><div class="mt-4 grid gap-3 text-white/70"><a href="{{ route('store.index') }}">{{ __('store.products') }}</a><a href="{{ route('home') }}#advice">{{ __('store.advisory') }}</a><a href="{{ route('store.inquiry') }}">{{ __('store.wholesale') }}</a>@auth<a href="{{ route('dashboard') }}">{{ __('store.dashboard') }}</a>@endauth</div></div>
             <div><h2 class="footer-heading">{{ __('store.contact') }}</h2><a class="mt-4 block text-lg font-bold" href="tel:+8801728689080">+880 1728-689080</a><p class="mt-3 text-white/65">{{ __('store.location_desc') }}</p><a class="mt-4 inline-block text-amber-300" href="https://wa.me/8801728689080" target="_blank" rel="noopener noreferrer">WhatsApp ↗</a></div>
         </div>
         <div class="shell border-t border-white/10 py-5 text-xs text-white/55">© {{ date('Y') }} {{ __('store.brand') }}. {{ __('store.copyright') }}</div>

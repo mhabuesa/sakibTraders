@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Company;
 use App\Models\Group;
 use App\Models\Product;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -61,5 +62,13 @@ class StorefrontTest extends TestCase
         $otherGroup->delete();
         $this->get(route('store.index'))->assertOk()->assertDontSee('Other Product');
         $this->get(route('store.show', $otherProduct))->assertNotFound();
+    }
+
+    public function test_footer_hides_login_for_guests_but_keeps_dashboard_for_signed_in_users(): void
+    {
+        $this->get(route('home'))->assertOk()->assertDontSee('href="'.route('login').'"', false);
+
+        $this->actingAs(User::factory()->create())->get(route('home'))
+            ->assertOk()->assertSee('href="'.route('dashboard').'"', false);
     }
 }

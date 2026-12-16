@@ -19,7 +19,7 @@
                 <label class="field-label">{{ __('store.notes') }}<textarea name="notes" maxlength="1000" rows="3" placeholder="{{ __('store.notes_placeholder') }}"></textarea></label>
                 <p class="text-sm leading-6 text-muted">{{ __('store.privacy_note') }}</p>
                 <p class="text-sm text-red-700" role="alert" data-inquiry-error></p>
-                <button class="button button-green" type="submit">{{ __('store.send_whatsapp') }} ↗</button>
+                <button class="button button-green" type="submit"><span class="button-label">{{ __('store.send_whatsapp') }}</span><span class="button-icon" aria-hidden="true">↗</span></button>
                 <noscript><p class="text-red-700">{{ __('store.privacy_note') }} <a href="https://wa.me/8801728689080">WhatsApp ↗</a></p></noscript>
             </form>
         </div>

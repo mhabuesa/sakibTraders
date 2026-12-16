@@ -11,8 +11,8 @@
                 <h1>{{ __('store.hero_title') }}</h1>
                 <p>{{ __('store.hero_desc') }}</p>
                 <div class="mt-8 flex flex-wrap gap-3">
-                    <a href="{{ route('store.index') }}" class="button button-gold">{{ __('store.explore') }} <span aria-hidden="true">↗</span></a>
-                    <a href="#advice" class="button button-outline-light">{{ __('store.get_advice') }} <span aria-hidden="true">→</span></a>
+                    <a href="{{ route('store.index') }}" class="button button-gold"><span class="button-label">{{ __('store.explore') }}</span><span class="button-icon" aria-hidden="true">↗</span></a>
+                    <a href="#advice" class="button button-outline-light"><span class="button-label">{{ __('store.get_advice') }}</span><span class="button-icon" aria-hidden="true">→</span></a>
                 </div>
             </div>
             <div class="hero-caption hidden md:block"><span class="hero-caption-icon">✳</span><span><strong>{{ __('store.hero_caption') }}</strong><small>{{ __('store.hero_caption_sub') }}</small></span></div>
@@ -80,7 +80,7 @@
 
     <section class="shell section-space">
         <div class="wholesale-banner reveal">
-            <div><span class="eyebrow eyebrow-light">{{ __('store.wholesale_tag') }}</span><h2>{{ __('store.wholesale_title') }}</h2><p>{{ __('store.wholesale_desc') }}</p><a href="{{ route('store.inquiry') }}" class="button button-gold">{{ __('store.send_inquiry') }} ↗</a></div>
+            <div><span class="eyebrow eyebrow-light">{{ __('store.wholesale_tag') }}</span><h2>{{ __('store.wholesale_title') }}</h2><p>{{ __('store.wholesale_desc') }}</p><a href="{{ route('store.inquiry') }}" class="button button-gold"><span class="button-label">{{ __('store.send_inquiry') }}</span><span class="button-icon" aria-hidden="true">↗</span></a></div>
             <span class="wholesale-art" aria-hidden="true">✳</span>
         </div>
     </section>
