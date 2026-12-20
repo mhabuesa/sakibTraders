@@ -114,9 +114,8 @@
                     @foreach ([
                         ['companies', 'dashboard.companies', 'companies.index'],
                         ['products', 'dashboard.products', 'products.index'],
-                        ['groups', 'dashboard.groups', 'groups.index'],
                     ] as [$key, $label, $route])
-                        <div class="col-6 col-lg-4">
+                        <div class="col-6 col-lg-6">
                             <a class="d-block rounded bg-body-light p-3 text-decoration-none" href="{{ route($route) }}">
                                 <span class="d-block fs-sm text-muted">{{ __($label) }}</span>
                                 <span class="fs-4 fw-bold">{{ $counts[$key] }}</span>

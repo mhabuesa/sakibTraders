@@ -154,39 +154,6 @@
 
 
                 <li class="nav-main-heading">{{ __('navigation.product_management') }}</li>
-                <li class="nav-main-item {{ request()->routeIs('groups.*') ? 'open' : '' }}">
-                    <a class="nav-main-link nav-main-link-submenu" data-toggle="submenu" aria-haspopup="true"
-                        aria-expanded="false" href="#">
-                        <i class="nav-main-link-icon fas fa-building"></i>
-                        <span class="nav-main-link-name">{{ __('navigation.product_groups') }}</span>
-                    </a>
-                    <ul class="nav-main-submenu">
-                        <li class="nav-main-item">
-                            <a class="nav-main-link {{ request()->routeIs('groups.index') ? 'active' : '' }}"
-                                href="{{ route('groups.index') }}">
-                                <span class="nav-main-link-name">
-                                    <i class="fas fa-list me-2"></i>{{ __('navigation.all_groups') }}
-                                </span>
-                            </a>
-                        </li>
-                        <li class="nav-main-item">
-                            <a class="nav-main-link {{ request()->routeIs('groups.create') ? 'active' : '' }}"
-                                href="{{ route('groups.create') }}">
-                                <span class="nav-main-link-name">
-                                    <i class="fas fa-plus-circle me-2"></i>{{ __('navigation.new_group') }}
-                                </span>
-                            </a>
-                        </li>
-                        <li class="nav-main-item">
-                            <a class="nav-main-link {{ request()->routeIs('groups.trashed') ? 'active' : '' }}"
-                                href="{{ route('groups.trashed') }}">
-                                <span class="nav-main-link-name">
-                                    <i class="fas fa-trash-alt me-2"></i>{{ __('navigation.deleted_groups') }}
-                                </span>
-                            </a>
-                        </li>
-                    </ul>
-                </li>
                 <li class="nav-main-item {{ request()->routeIs('products.*') ? 'open' : '' }}">
                     <a class="nav-main-link nav-main-link-submenu" data-toggle="submenu" aria-haspopup="true"
                         aria-expanded="false" href="#">

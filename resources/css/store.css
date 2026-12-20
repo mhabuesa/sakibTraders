@@ -87,17 +87,12 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .crop-photo-5 { background-image: url('https://images.unsplash.com/photo-1551754655-cd27e38d2076?auto=format&fit=crop&w=500&q=75'); }
 .crop-name { position: relative; display: flex; justify-content: space-between; padding: 1rem; background: #e7eddf; font-weight: 800; }
 .crop-name span { color: #638355; }
-.category-card { display: flex; min-height: 106px; align-items: center; gap: 1rem; padding: 1.25rem; border: 1px solid #e2e8db; border-radius: 9px; background: white; }
-.category-card:hover { border-color: #9daf95; transform: translateY(-3px); }
-.category-icon, .contact-icon { display: grid; width: 52px; height: 52px; flex-shrink: 0; place-items: center; border-radius: 10px; background: #edf3e6; color: #5d8150; font-size: 1.6rem; }
-.category-name { flex: 1; font-size: 1.1rem; font-weight: 800; }
-.category-arrow { color: #8c9a87; }
+.contact-icon { display: grid; width: 52px; height: 52px; flex-shrink: 0; place-items: center; border-radius: 10px; background: #edf3e6; color: #5d8150; font-size: 1.6rem; }
 .product-card { overflow: hidden; border: 1px solid #e5ebe1; border-radius: 10px; background: white; transition: box-shadow .25s, transform .25s; }
 .product-card:hover { transform: translateY(-4px); box-shadow: 0 15px 35px rgba(32,66,42,.08); }
 .product-image { position: relative; display: block; height: 225px; overflow: hidden; background: #f4f6ef; }
 .product-image img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; transition: transform .4s; }
 .product-card:hover .product-image img { transform: scale(1.04); }
-.product-tag { position: absolute; top: 1rem; left: 1rem; max-width: 85%; overflow: hidden; padding: .3rem .6rem; border-radius: 4px; background: rgba(255,255,255,.94); color: #55744d; font-size: .7rem; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
 .product-action { display: flex; justify-content: space-between; margin-top: 1.2rem; padding-top: 1rem; border-top: 1px solid #edf0e9; color: #315e3e; font-size: .9rem; font-weight: 800; }
 .advice-card { position: relative; min-height: 230px; padding: 1.8rem; border: 1px solid #e1e9da; border-radius: 9px; background: white; }
 .tip-number { color: #b4c7a6; font-size: .85rem; font-weight: 800; letter-spacing: .12em; }

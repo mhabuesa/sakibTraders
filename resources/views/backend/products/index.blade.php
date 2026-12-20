@@ -19,7 +19,6 @@
                                 <th>#</th>
                                 <th>{{ __('Product Name') }}</th>
                                 <th>{{ __('Company') }}</th>
-                                <th>{{ __('Group Name') }}</th>
                                 <th>{{ __('Created Date') }}</th>
                                 <th class="text-center">{{ __('Actions') }}</th>
                             </tr>
@@ -36,7 +35,6 @@
                                         {{ $product->name }}
                                     </td>
                                     <td>{{ $product->company->name ?? 'N/A' }}</td>
-                                    <td>{{ $product->group->name ?? 'N/A' }}</td>
                                     <td>{{ $product->created_at->format('d-M-y') }}</td>
                                     <td class="text-center">
                                         <a href="{{ route('products.show', $product->id) }}"
@@ -57,7 +55,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="6" class="text-center">{{ __('No products found.') }}</td>
+                                    <td colspan="5" class="text-center">{{ __('No products found.') }}</td>
                                 </tr>
                             @endforelse
                         </tbody>
@@ -93,13 +91,6 @@
                             <div id="error-company_id" class="text-danger small"></div>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">{{ __('Group') }}</label>
-                            <select name="group_id" id="edit_group_id" class="form-select" required>
-                                <!-- Options loaded dynamically -->
-                            </select>
-                            <div id="error-group_id" class="text-danger small"></div>
-                        </div>
-                        <div class="mb-3">
                             <label class="form-label">{{ __('Image') }} <small class="text-muted">{{ __('(Optional)') }}</small></label>
                             <input type="file" name="image" id="edit_image" accept="image/*" class="form-control">
                             <div id="error-image" class="text-danger small"></div>
@@ -132,18 +123,13 @@
                 // Clear previous errors
                 $('.text-danger').text('');
 
-                // Load active companies and groups first to populate dropdowns.
+                // Load active companies before populating the edit form.
                 $.get(`{{ url('products/create') }}`, function(html) {
                     const parser = new DOMParser();
                     const doc = parser.parseFromString(html, 'text/html');
                     const companyOptions = doc.querySelectorAll('select[name="company_id"] option');
-                    const groupOptions = doc.querySelectorAll('select[name="group_id"] option');
-
                     $('#edit_company_id').empty().append(
                         Array.from(companyOptions, opt => $(opt).clone())
-                    );
-                    $('#edit_group_id').empty().append(
-                        Array.from(groupOptions, opt => $(opt).clone())
                     );
 
                     $.get(`{{ url('products/edit') }}/${id}`, function(data) {
@@ -155,7 +141,6 @@
                         $('#edit_product_id').val(data.id);
                         $('#edit_name').val(data.name);
                         $('#edit_company_id').val(data.company_id);
-                        $('#edit_group_id').val(data.group_id);
                         $('#edit_image').val('');
 
                         const imageUrl = data.image_url ||
@@ -247,7 +232,7 @@
                                         $(this).remove();
                                         if ($('tbody tr').length === 0) {
                                             $('tbody').append(
-                                                '<tr id="empty-row"><td colspan="6" class="text-center">' + @js(__('No products found.')) + '</td></tr>'
+                                                '<tr id="empty-row"><td colspan="5" class="text-center">' + @js(__('No products found.')) + '</td></tr>'
                                             );
                                         }
                                     });

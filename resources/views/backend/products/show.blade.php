@@ -28,8 +28,6 @@
                             <dd class="col-sm-8">{{ $product->id }}</dd>
                             <dt class="col-sm-4">{{ __('Company') }}</dt>
                             <dd class="col-sm-8">{{ $product->company->name ?? 'N/A' }}</dd>
-                            <dt class="col-sm-4">{{ __('Group') }}</dt>
-                            <dd class="col-sm-8">{{ $product->group->name ?? 'N/A' }}</dd>
                             <dt class="col-sm-4">{{ __('Created') }}</dt>
                             <dd class="col-sm-8">{{ $product->created_at?->format('d-M-Y h:i A') ?? 'N/A' }}</dd>
                             <dt class="col-sm-4">{{ __('Last updated') }}</dt>

@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Company;
-use App\Models\Group;
 use App\Models\Product;
 use App\Models\PurchaseInvoice;
 use App\Services\CompanyAccountReportService;
@@ -30,7 +29,6 @@ class HomeController extends Controller
             'counts' => [
                 'companies' => Company::count(),
                 'products' => Product::count(),
-                'groups' => Group::count(),
             ],
         ]);
     }

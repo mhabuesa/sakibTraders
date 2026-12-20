@@ -5,7 +5,6 @@
         @else
             <img src="{{ asset('images/preview.png') }}" alt="" loading="lazy">
         @endif
-        <span class="product-tag">{{ $product->group?->name ?? __('store.group') }}</span>
     </a>
     <div class="p-5">
         <p class="text-xs font-semibold uppercase tracking-wider text-sage">{{ $product->company?->name ?? __('store.not_available') }}</p>

@@ -27,16 +27,7 @@
                     <div class="block-header block-header-default"><h3 class="block-title">{{ __('পণ্য বেছে নিন') }}</h3></div>
                     <div class="block-content">
                         <div class="row">
-                            <div class="col-sm-6 mb-3">
-                                <label for="filter-group" class="form-label">{{ __('পণ্যের গ্রুপ') }}</label>
-                                <select id="filter-group" class="form-select">
-                                    <option value="">{{ __('সব গ্রুপ') }}</option>
-                                    @foreach ($groups as $group)
-                                        <option value="{{ $group->id }}">{{ $group->name }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            <div class="col-sm-6 mb-3">
+                            <div class="col-12 mb-3">
                                 <label for="product-search" class="form-label">{{ __('পণ্য খুঁজুন') }}</label>
                                 <div class="input-group">
                                     <input type="search" id="product-search" class="form-control" placeholder="{{ __('পণ্যের নাম লিখুন') }}" maxlength="255">
@@ -163,7 +154,7 @@
                 $('#product-message').removeClass('text-danger').text(@js(__('পণ্যের তালিকা আনা হচ্ছে...')));
                 request = $.ajax({
                     url: productsUrl,
-                    data: { page: page, company_id: invoiceCompany, group_id: $('#filter-group').val(), search: $('#product-search').val().trim() },
+                    data: { page: page, company_id: invoiceCompany, search: $('#product-search').val().trim() },
                     dataType: 'json'
                 }).done(function(result) {
                     currentProducts = result.data;
@@ -207,7 +198,6 @@
                 });
             }
 
-            $('#filter-group').on('change', function() { loadProducts(); });
             $('#product-search').on('input', function() {
                 clearTimeout(searchTimer);
                 if (request) request.abort();
@@ -221,7 +211,7 @@
                 searchTimer = setTimeout(function() { loadProducts(); }, 300);
             });
             $('#reset-product-filters').on('click', function() {
-                $('#filter-group, #product-search').val('');
+                $('#product-search').val('');
                 loadProducts();
             });
             $('#product-pagination').on('click', '.page-link', function() { loadProducts($(this).data('page')); });

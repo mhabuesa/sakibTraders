@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\Company;
-use App\Models\Group;
 use App\Models\Product;
 use App\Models\PurchaseInvoice;
 use App\Models\User;
@@ -38,8 +37,7 @@ class CompanyTrashTest extends TestCase
     {
         $this->actingAs(User::factory()->create(['is_admin' => true]));
         $company = Company::create(['name' => 'Linked Company']);
-        $group = Group::create(['name' => 'Group']);
-        Product::create(['name' => 'Product', 'group_id' => $group->id, 'company_id' => $company->id]);
+        Product::create(['name' => 'Product', 'company_id' => $company->id]);
         $company->delete();
 
         $this->withSession(['locale' => 'en'])->withHeaders(['X-Requested-With' => 'XMLHttpRequest'])
@@ -78,8 +76,7 @@ class CompanyTrashTest extends TestCase
     {
         $this->actingAs(User::factory()->create(['is_admin' => true]));
         $company = Company::create(['name' => 'Historical Company']);
-        $group = Group::create(['name' => 'Group']);
-        $product = Product::create(['name' => 'Product', 'group_id' => $group->id, 'company_id' => $company->id]);
+        $product = Product::create(['name' => 'Product', 'company_id' => $company->id]);
         $invoice = PurchaseInvoice::create([
             'company_id' => $company->id,
             'invoice_number' => 'INV-1',
@@ -114,8 +111,7 @@ class CompanyTrashTest extends TestCase
     {
         $this->actingAs(User::factory()->create(['is_admin' => true]));
         $company = Company::create(['name' => 'Product Company']);
-        $group = Group::create(['name' => 'Group']);
-        $product = Product::create(['name' => 'Product', 'group_id' => $group->id, 'company_id' => $company->id]);
+        $product = Product::create(['name' => 'Product', 'company_id' => $company->id]);
         $product->delete();
         $company->delete();
 
@@ -127,12 +123,11 @@ class CompanyTrashTest extends TestCase
     {
         $this->actingAs(User::factory()->create(['is_admin' => true]));
         $company = Company::create(['name' => 'Deleted Company']);
-        $group = Group::create(['name' => 'Group']);
-        $product = Product::create(['name' => 'Product', 'group_id' => $group->id, 'company_id' => $company->id]);
+        $product = Product::create(['name' => 'Product', 'company_id' => $company->id]);
         $company->delete();
 
         $this->post(route('products.store'), [
-            'name' => 'New Product', 'group_id' => $group->id, 'company_id' => $company->id,
+            'name' => 'New Product', 'company_id' => $company->id,
         ])->assertSessionHasErrors('company_id');
         $this->post(route('purchase-invoices.store'), [
             'company_id' => $company->id,
@@ -143,13 +138,13 @@ class CompanyTrashTest extends TestCase
             'items' => [['product_id' => $product->id, 'quantity' => 1, 'unit_price' => 100]],
         ])->assertSessionHasErrors('company_id');
         $this->put(route('products.update', $product->id), [
-            'name' => 'Updated Product', 'group_id' => $group->id, 'company_id' => $company->id,
+            'name' => 'Updated Product', 'company_id' => $company->id,
         ])->assertOk();
 
         $otherCompany = Company::create(['name' => 'Other Deleted Company']);
         $otherCompany->delete();
         $this->put(route('products.update', $product->id), [
-            'name' => 'Updated Product', 'group_id' => $group->id, 'company_id' => $otherCompany->id,
+            'name' => 'Updated Product', 'company_id' => $otherCompany->id,
         ])->assertSessionHasErrors('company_id');
     }
 }

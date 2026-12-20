@@ -118,8 +118,8 @@ class LanguageSelectionTest extends TestCase
             ->assertSessionHasErrors(['company_id' => 'Select a company.']);
         $this->withSession(['locale' => 'bn'])->post(route('company-payments.store'), [])
             ->assertSessionHasErrors(['company_id' => 'কোম্পানি নির্বাচন করুন।']);
-        $this->withSession(['locale' => 'bn'])->get(route('groups.create'))
-            ->assertOk()->assertSee('নতুন গ্রুপ যোগ করুন')->assertSee('গ্রুপ সংরক্ষণ করুন');
+        $this->withSession(['locale' => 'bn'])->get(route('products.create'))
+            ->assertOk()->assertSee('নতুন পণ্য')->assertDontSee('গ্রুপ');
     }
 
     public function test_ajax_messages_follow_the_selected_language(): void

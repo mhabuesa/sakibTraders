@@ -14,18 +14,12 @@ class Product extends Model
     protected $fillable = [
         'name',
         'company_id',
-        'group_id',
         'image',
     ];
 
     public function company(): BelongsTo
     {
         return $this->belongsTo(Company::class)->withTrashed();
-    }
-
-    public function group(): BelongsTo
-    {
-        return $this->belongsTo(Group::class);
     }
 
     public function invoiceItems(): HasMany

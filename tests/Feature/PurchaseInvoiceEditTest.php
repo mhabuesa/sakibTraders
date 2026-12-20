@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\Company;
-use App\Models\Group;
 use App\Models\Product;
 use App\Models\PurchaseInvoice;
 use App\Models\User;
@@ -19,8 +18,7 @@ class PurchaseInvoiceEditTest extends TestCase
     {
         $this->actingAs(User::factory()->create());
         $company = Company::create(['name' => 'Company']);
-        $group = Group::create(['name' => 'Group']);
-        $product = Product::create(['name' => 'Product', 'company_id' => $company->id, 'group_id' => $group->id]);
+        $product = Product::create(['name' => 'Product', 'company_id' => $company->id]);
         $data = [
             'company_id' => $company->id,
             'invoice_number' => 'INV-1',
@@ -105,7 +103,7 @@ class PurchaseInvoiceEditTest extends TestCase
             'company_id' => $company->id, 'amount' => '10', 'received_date' => '2026-03-01',
         ])->assertSessionHasNoErrors();
         $other = Company::create(['name' => 'Other']);
-        $otherProduct = Product::create(['name' => 'Other product', 'company_id' => $other->id, 'group_id' => $product->group_id]);
+        $otherProduct = Product::create(['name' => 'Other product', 'company_id' => $other->id]);
         $cases = [
             ['company_id' => $other->id],
             ['items' => [['product_id' => $product->id, 'quantity' => 1, 'unit_price' => 39]]],

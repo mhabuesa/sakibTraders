@@ -38,21 +38,6 @@
         </div>
     </section>
 
-    <section class="section-space bg-cream">
-        <div class="shell">
-            <div class="section-heading reveal"><div><span class="eyebrow">{{ __('store.category_eyebrow') }}</span><h2>{{ __('store.category_title') }}</h2><p>{{ __('store.category_desc') }}</p></div><a href="{{ route('store.index') }}" class="text-link">{{ __('store.all_products') }} ↗</a></div>
-            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                @forelse($groups as $group)
-                    <a class="category-card reveal" href="{{ route('store.index', ['group' => $group->id]) }}">
-                        <span class="category-icon" aria-hidden="true">✳</span><span class="category-name">{{ $group->name }}</span><span class="category-arrow" aria-hidden="true">↗</span>
-                    </a>
-                @empty
-                    <p class="text-muted">{{ __('store.no_groups') }}</p>
-                @endforelse
-            </div>
-        </div>
-    </section>
-
     <section class="section-space">
         <div class="shell">
             <div class="section-heading reveal"><div><span class="eyebrow">{{ __('store.featured_eyebrow') }}</span><h2>{{ __('store.featured_title') }}</h2><p>{{ __('store.featured_desc') }}</p></div><a href="{{ route('store.index') }}" class="text-link">{{ __('store.all_products') }} ↗</a></div>

@@ -31,5 +31,4 @@ return [
     'active_records' => 'সক্রিয় তথ্য',
     'companies' => 'কোম্পানি',
     'products' => 'পণ্য',
-    'groups' => 'পণ্যের গ্রুপ',
 ];

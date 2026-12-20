@@ -5,7 +5,6 @@ use App\Http\Controllers\CommissionReceiptController;
 use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\CompanyPaymentController;
 use App\Http\Controllers\CompanyAccountReportController;
-use App\Http\Controllers\GroupController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
@@ -79,19 +78,6 @@ Route::middleware(['auth', RestrictDeletionToAdmins::class])->group(function () 
     // Profile Routes
     Route::controller(ProfileController::class)->name('profile.')->prefix('profile')->group(function () {
         Route::post('/profile_password/{profile}', 'profile_password')->name('password');
-    });
-
-    // Group Routes
-    Route::controller(GroupController::class)->prefix('groups')->name('groups.')->group(function () {
-        Route::get('/', 'index')->name('index');
-        Route::get('/create', 'create')->name('create');
-        Route::post('/store', 'store')->name('store');
-        Route::get('/edit/{id}', 'edit')->name('edit');
-        Route::put('/update/{id}', 'update')->name('update');
-        Route::delete('/destroy/{id}', 'destroy')->name('destroy');
-        Route::get('/trashed', 'trashed')->name('trashed');
-        Route::put('/restore/{id}', 'restore')->name('restore');
-        Route::delete('/force-delete/{id}', 'forceDelete')->name('forceDelete');
     });
 
     // Product Routes

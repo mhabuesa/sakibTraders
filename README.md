@@ -35,11 +35,15 @@ Public registration is disabled. After migrating an existing installation, its u
 
 ## Public storefront
 
-Run `npm ci` and `npm run build` to build the public storefront assets. The storefront displays active products from active groups and companies. The current product records do not include retail price, stock, variants, crop or symptom tags, expiry or application instructions; customers are asked to confirm these details rather than being shown invented information. Crop links open a WhatsApp advice request, while the catalog supports searching and filtering by existing product, company and group data.
+Run `npm ci` and `npm run build` to build the public storefront assets. The storefront displays active products from active companies. The current product records do not include retail price, stock, variants, crop or symptom tags, expiry or application instructions; customers are asked to confirm these details rather than being shown invented information. Crop links open a WhatsApp advice request, while the catalog supports searching and filtering by product and company.
 
 The order list is kept in the visitor's browser and the inquiry form opens WhatsApp with the entered details; no order is submitted to or stored on the server. The dosage helper only multiplies a rate entered from a product label by water volume and is not an application recommendation. Update the phone/WhatsApp number in the storefront views and their JavaScript configuration if the business number changes. The crop and hero photographs are loaded from Unsplash and require an internet connection.
 
 The storefront and backend remember language preferences separately in the session. Both default to Bangla; the existing backend preference is preserved.
+
+## Removing product group data
+
+Back up the database before deploying this change. Running `php artisan migrate` removes the former product-group table and product references; those associations are discarded and cannot be restored by rolling back the migration.
 
 ## Learning Laravel
 

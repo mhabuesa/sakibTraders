@@ -17,7 +17,6 @@
                             <th>#</th>
                             <th>{{ __('Product Name') }}</th>
                             <th>{{ __('Company') }}</th>
-                            <th>{{ __('Group Name') }}</th>
                             <th>{{ __('Image') }}</th>
                             <th>{{ __('Deleted Date') }}</th>
                             <th class="text-center">{{ __('Actions') }}</th>
@@ -29,7 +28,6 @@
                                 <td>{{ $index + 1 }}</td>
                                 <td>{{ $product->name }}</td>
                                 <td>{{ $product->company->name ?? 'N/A' }}</td>
-                                <td>{{ $product->group->name ?? 'N/A' }}</td>
                                 <td>
                                     @if ($product->image)
                                         <img src="{{ asset($product->image) }}" alt="{{ $product->name }}"
@@ -52,7 +50,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="text-center">{{ __('No deleted products found.') }}</td>
+                                <td colspan="6" class="text-center">{{ __('No deleted products found.') }}</td>
                             </tr>
                         @endforelse
                     </tbody>
@@ -90,7 +88,7 @@
                                 row.fadeOut(400, function() {
                                     $(this).remove();
                                     if ($('tbody tr').length === 0) {
-                                        $('tbody').append('<tr><td colspan="7" class="text-center">' + @js(__('No deleted products found.')) + '</td></tr>');
+                                        $('tbody').append('<tr><td colspan="6" class="text-center">' + @js(__('No deleted products found.')) + '</td></tr>');
                                     }
                                 });
                             } else {
@@ -129,7 +127,7 @@
                                 row.fadeOut(400, function() {
                                     $(this).remove();
                                     if ($('tbody tr').length === 0) {
-                                        $('tbody').append('<tr><td colspan="7" class="text-center">' + @js(__('No deleted products found.')) + '</td></tr>');
+                                        $('tbody').append('<tr><td colspan="6" class="text-center">' + @js(__('No deleted products found.')) + '</td></tr>');
                                     }
                                 });
                             } else {

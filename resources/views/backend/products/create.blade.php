@@ -42,23 +42,6 @@
                         </div>
                         <div class="col-md-6">
                             <div class="mb-4">
-                                <label class="form-label">{{ __('Group Name') }} <span class="text-danger">*</span></label>
-                                <select name="group_id" class="form-select @error('group_id') is-invalid @enderror"
-                                    required>
-                                    <option value="">{{ __('Select Group') }}</option>
-                                    @foreach ($groups as $group)
-                                        <option value="{{ $group->id }}"
-                                            {{ old('group_id') == $group->id ? 'selected' : '' }}>{{ $group->name }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                                @error('group_id')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="mb-4">
                                 <label class="form-label">
                                     {{ __('Image') }} <small class="text-muted">{{ __('(Optional)') }}</small>
                                 </label>

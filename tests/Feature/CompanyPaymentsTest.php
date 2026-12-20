@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\Company;
-use App\Models\Group;
 use App\Models\Product;
 use App\Models\PurchaseInvoice;
 use App\Models\User;
@@ -21,8 +20,7 @@ class CompanyPaymentsTest extends TestCase
         $this->actingAs(User::factory()->create());
         $company = Company::create(['name' => 'Acme']);
         $other = Company::create(['name' => 'Other']);
-        $group = Group::create(['name' => 'Group']);
-        $product = Product::create(['name' => 'Product', 'company_id' => $company->id, 'group_id' => $group->id]);
+        $product = Product::create(['name' => 'Product', 'company_id' => $company->id]);
         $base = [
             'company_id' => $company->id,
             'commission_basis' => 'percentage',

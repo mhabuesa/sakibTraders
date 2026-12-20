@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StorePurchaseInvoiceRequest;
 use App\Http\Requests\UpdatePurchaseInvoiceRequest;
 use App\Models\Company;
-use App\Models\Group;
 use App\Models\Product;
 use App\Models\PurchaseInvoice;
 use App\Services\PurchaseInvoiceService;
@@ -63,19 +62,17 @@ class PurchaseInvoiceController extends Controller
     public function create()
     {
         $companies = Company::orderBy('name')->get();
-        $groups = Group::orderBy('name')->get();
         $oldItems = old('items', []);
         $oldItems = is_array($oldItems) ? $oldItems : [];
         $oldProducts = Product::withTrashed()->whereIn('id', collect($oldItems)->pluck('product_id')->filter())->get()->keyBy('id');
 
-        return view('backend.purchase-invoices.create', compact('companies', 'groups', 'oldItems', 'oldProducts'));
+        return view('backend.purchase-invoices.create', compact('companies', 'oldItems', 'oldProducts'));
     }
 
     public function products(Request $request)
     {
         $filters = $request->validate([
             'company_id' => ['required', 'integer', 'min:1'],
-            'group_id' => ['nullable', 'integer', 'min:1'],
             'search' => ['nullable', 'string', 'max:255'],
             'page' => ['nullable', 'integer', 'min:1'],
         ]);
@@ -84,7 +81,6 @@ class PurchaseInvoiceController extends Controller
         $products = Product::query()
             ->whereHas('company', fn ($query) => $query->whereNull('companies.deleted_at'))
             ->where('company_id', $filters['company_id'])
-            ->when($filters['group_id'] ?? null, fn ($query, $groupId) => $query->where('group_id', $groupId))
             ->when($search !== null && $search !== '', fn ($query) => $query->whereRaw(
                 "name LIKE ? ESCAPE '!'",
                 ['%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $search).'%']
@@ -113,7 +109,6 @@ class PurchaseInvoiceController extends Controller
     {
         $purchaseInvoice->load(['items', 'company']);
         $companies = Company::withTrashed()->whereKey($purchaseInvoice->company_id)->get();
-        $groups = Group::orderBy('name')->get();
         $existingItems = $purchaseInvoice->items->map(fn ($item) => [
             'product_id' => $item->product_id,
             'quantity' => $item->quantity,
@@ -126,7 +121,6 @@ class PurchaseInvoiceController extends Controller
         return view('backend.purchase-invoices.create', [
             'invoice' => $purchaseInvoice,
             'companies' => $companies,
-            'groups' => $groups,
             'oldItems' => $oldItems,
             'oldProducts' => $oldProducts,
             'existingProductCounts' => $purchaseInvoice->items->countBy('product_id'),

@@ -9,8 +9,6 @@
             <h2 class="sr-only">{{ __('store.filters') }}</h2>
             <label class="sr-only" for="search">{{ __('store.search') }}</label>
             <input id="search" name="q" value="{{ request('q') }}" placeholder="{{ __('store.search_placeholder') }}" maxlength="100">
-            <label class="sr-only" for="group">{{ __('store.group') }}</label>
-            <select id="group" name="group"><option value="">{{ __('store.all_groups') }}</option>@foreach($groups as $group)<option value="{{ $group->id }}" @selected(request('group') == $group->id)>{{ $group->name }}</option>@endforeach</select>
             <label class="sr-only" for="company">{{ __('store.company') }}</label>
             <select id="company" name="company"><option value="">{{ __('store.all_companies') }}</option>@foreach($companies as $company)<option value="{{ $company->id }}" @selected(request('company') == $company->id)>{{ $company->name }}</option>@endforeach</select>
             <label class="sr-only" for="sort">{{ __('store.sort_name') }}</label>

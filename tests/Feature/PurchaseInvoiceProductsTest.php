@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\Company;
-use App\Models\Group;
 use App\Models\Product;
 use App\Models\PurchaseInvoice;
 use App\Models\User;
@@ -18,8 +17,7 @@ class PurchaseInvoiceProductsTest extends TestCase
     {
         $this->actingAs(User::factory()->create());
         $company = Company::create(['name' => 'Company']);
-        $group = Group::create(['name' => 'Group']);
-        $product = Product::create(['name' => 'Product', 'company_id' => $company->id, 'group_id' => $group->id]);
+        $product = Product::create(['name' => 'Product', 'company_id' => $company->id]);
 
         $this->post(route('invoices.store'), [
             'company_id' => $company->id,
@@ -42,8 +40,7 @@ class PurchaseInvoiceProductsTest extends TestCase
     {
         $this->actingAs(User::factory()->create());
         $company = Company::create(['name' => 'Company']);
-        $group = Group::create(['name' => 'Group']);
-        $product = Product::create(['name' => 'Product', 'company_id' => $company->id, 'group_id' => $group->id]);
+        $product = Product::create(['name' => 'Product', 'company_id' => $company->id]);
         $base = [
             'company_id' => $company->id,
             'invoice_date' => '2026-12-11',
@@ -85,41 +82,35 @@ class PurchaseInvoiceProductsTest extends TestCase
         $this->assertDatabaseMissing('purchase_invoices', ['invoice_number' => 'INVALID']);
     }
 
-    public function test_products_are_paginated_and_filters_are_combined(): void
+    public function test_products_are_paginated_and_filtered_by_company_and_search(): void
     {
         $this->actingAs(User::factory()->create());
         $company = Company::create(['name' => 'Company A']);
         $otherCompany = Company::create(['name' => 'Company B']);
-        $group = Group::create(['name' => 'Group A']);
-        $otherGroup = Group::create(['name' => 'Group B']);
         for ($i = 1; $i <= 13; $i++) {
-            Product::create(['name' => sprintf('Product %02d', $i), 'company_id' => $company->id, 'group_id' => $group->id]);
+            Product::create(['name' => sprintf('Product %02d', $i), 'company_id' => $company->id]);
         }
-        Product::create(['name' => 'Other group', 'company_id' => $company->id, 'group_id' => $otherGroup->id, 'image' => 'uploads/products/test.png']);
-        Product::create(['name' => 'Product other company', 'company_id' => $otherCompany->id, 'group_id' => $group->id]);
-        $deleted = Product::create(['name' => 'Deleted', 'company_id' => $company->id, 'group_id' => $group->id]);
+        Product::create(['name' => 'Additional item', 'company_id' => $company->id, 'image' => 'uploads/products/test.png']);
+        Product::create(['name' => 'Product other company', 'company_id' => $otherCompany->id]);
+        $deleted = Product::create(['name' => 'Deleted', 'company_id' => $company->id]);
         $deleted->delete();
 
         $this->getJson(route('invoices.products'))->assertUnprocessable()->assertJsonValidationErrors('company_id');
         $this->getJson(route('invoices.products', ['company_id' => $company->id]))
             ->assertOk()->assertJsonCount(12, 'data')->assertJsonPath('total', 14)
-            ->assertJsonPath('data.0.name', 'Other group')
+            ->assertJsonPath('data.0.name', 'Additional item')
             ->assertJsonPath('data.0.image_url', asset('uploads/products/test.png'));
         $this->getJson(route('invoices.products', ['company_id' => $company->id, 'page' => 2]))
             ->assertOk()->assertJsonCount(2, 'data')->assertJsonPath('data.1.name', 'Product 13')
             ->assertJsonPath('data.1.image_url', null);
         $this->getJson(route('invoices.products', ['company_id' => $company->id]))
             ->assertJsonPath('total', 14);
-        $this->getJson(route('invoices.products', ['company_id' => $company->id, 'group_id' => $otherGroup->id]))
-            ->assertJsonPath('total', 1)->assertJsonPath('data.0.name', 'Other group');
-        $this->getJson(route('invoices.products', ['company_id' => $company->id, 'group_id' => $group->id, 'page' => 2]))
-            ->assertJsonPath('total', 13)->assertJsonCount(1, 'data')->assertJsonPath('data.0.name', 'Product 13');
         $this->getJson(route('invoices.products', ['company_id' => $company->id, 'search' => 'Product']))
             ->assertJsonPath('total', 13)->assertJsonCount(12, 'data');
-        $this->getJson(route('invoices.products', ['company_id' => $company->id, 'group_id' => $otherGroup->id, 'search' => 'Product']))
-            ->assertJsonPath('total', 0);
-        $this->getJson(route('invoices.products', ['company_id' => $company->id, 'group_id' => $group->id, 'search' => '0']))
+        $this->getJson(route('invoices.products', ['company_id' => $company->id, 'search' => '0']))
             ->assertJsonPath('total', 10);
+        $this->get(route('invoices.create'))->assertOk()
+            ->assertDontSee('filter-group')->assertDontSee('group_id');
         $this->getJson(route('invoices.products', ['company_id' => $company->id, 'search' => '%']))
             ->assertJsonPath('total', 0);
         $otherCompany->delete();
@@ -132,8 +123,7 @@ class PurchaseInvoiceProductsTest extends TestCase
     {
         $this->actingAs(User::factory()->create());
         $company = Company::create(['name' => 'Company']);
-        $group = Group::create(['name' => 'Group']);
-        $product = Product::create(['name' => 'Cart product', 'company_id' => $company->id, 'group_id' => $group->id]);
+        $product = Product::create(['name' => 'Cart product', 'company_id' => $company->id]);
         $item = ['product_id' => $product->id, 'quantity' => '2', 'unit_price' => '25'];
 
         $this->withSession(['_old_input' => [

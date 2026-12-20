@@ -31,5 +31,4 @@ return [
     'active_records' => 'Active records',
     'companies' => 'Companies',
     'products' => 'Products',
-    'groups' => 'Product groups',
 ];

@@ -10,7 +10,6 @@
                 <img src="{{ asset($product->image ?: 'images/preview.png') }}" alt="{{ $product->name }}">
             </div>
             <div>
-                <span class="eyebrow">{{ $product->group?->name ?? __('store.group') }}</span>
                 <h1 class="detail-title">{{ $product->name }}</h1>
                 <p class="mt-3 text-lg text-muted">{{ __('store.company') }}: {{ $product->company?->name ?? __('store.not_available') }}</p>
                 <p class="info-note my-7">{{ __('store.product_note') }}</p>

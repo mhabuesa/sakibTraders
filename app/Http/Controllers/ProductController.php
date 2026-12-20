@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Group;
 use App\Models\Company;
 use App\Models\Product;
 use App\Traits\ImageSaveTrait;
@@ -15,7 +14,7 @@ class ProductController extends Controller
      
     public function index()
     {
-        $products = Product::with(['group', 'company'])->get();
+        $products = Product::with('company')->get();
         return view('backend.products.index', compact('products'));
     }
 
@@ -23,7 +22,6 @@ class ProductController extends Controller
     {
         $product = Product::with([
             'company',
-            'group',
             'invoiceItems' => fn ($query) => $query->whereHas('invoice')->with('invoice'),
         ])
             ->findOrFail($id);
@@ -40,8 +38,7 @@ class ProductController extends Controller
     public function create()
     {
         $companies = Company::orderBy('name')->get();
-        $groups = Group::all();
-        return view('backend.products.create', compact('companies', 'groups'));
+        return view('backend.products.create', compact('companies'));
     }
 
     public function store(Request $request)
@@ -49,7 +46,6 @@ class ProductController extends Controller
         $request->validate([
             'name' => 'required|string|max:255',
             'company_id' => ['required', Rule::exists('companies', 'id')->whereNull('deleted_at')],
-            'group_id' => 'required|exists:groups,id',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp,svg|max:2048',
         ]);
 
@@ -62,7 +58,6 @@ class ProductController extends Controller
         Product::create([
             'name' => $request->name,
             'company_id' => $request->company_id,
-            'group_id' => $request->group_id,
             'image' => $imagePath ?? null,
         ]);
 
@@ -91,11 +86,10 @@ class ProductController extends Controller
                     $query->whereNull('deleted_at')->orWhere('id', $product->company_id);
                 }),
             ],
-            'group_id' => 'required|exists:groups,id',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp,svg|max:2048',
         ]);
 
-        $data = $request->only(['name', 'company_id', 'group_id']);
+        $data = $request->only(['name', 'company_id']);
 
         if ($request->hasFile('image')) {
             $data['image'] = empty($product->image)
@@ -122,11 +116,7 @@ class ProductController extends Controller
 
     public function trashed()
     {
-        $products = Product::onlyTrashed()
-            ->with(['company', 'group' => function ($query) {
-                $query->withTrashed();
-            }])
-            ->get();
+        $products = Product::onlyTrashed()->with('company')->get();
 
         return view('backend.products.trashed', compact('products'));
     }

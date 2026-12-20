@@ -46,7 +46,6 @@ return [
         'role' => 'ভূমিকা',
         'current_password' => 'বর্তমান পাসওয়ার্ড',
         'company_id' => 'কোম্পানি',
-        'group_id' => 'গ্রুপ',
         'invoice_number' => 'বিল নম্বর',
         'invoice_date' => 'বিলের তারিখ',
         'commission_rate' => 'কমিশন',

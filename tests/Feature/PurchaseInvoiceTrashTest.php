@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\Company;
-use App\Models\Group;
 use App\Models\Product;
 use App\Models\PurchaseInvoice;
 use App\Models\User;
@@ -36,8 +35,7 @@ class PurchaseInvoiceTrashTest extends TestCase
         $this->travelTo(now()->setDate(2026, 3, 1));
         $this->actingAs(User::factory()->create(['is_admin' => true]));
         $company = Company::create(['name' => 'Company']);
-        $group = Group::create(['name' => 'Group']);
-        $product = Product::create(['name' => 'Product', 'company_id' => $company->id, 'group_id' => $group->id]);
+        $product = Product::create(['name' => 'Product', 'company_id' => $company->id]);
         $invoice = $this->createInvoice($company, $product, 'TRASH-1');
         $itemId = $invoice->items()->firstOrFail()->id;
 
@@ -80,8 +78,7 @@ class PurchaseInvoiceTrashTest extends TestCase
         $this->travelTo(now()->setDate(2026, 3, 1));
         $this->actingAs(User::factory()->create(['is_admin' => true]));
         $company = Company::create(['name' => 'Company']);
-        $group = Group::create(['name' => 'Group']);
-        $product = Product::create(['name' => 'Product', 'company_id' => $company->id, 'group_id' => $group->id]);
+        $product = Product::create(['name' => 'Product', 'company_id' => $company->id]);
         $first = $this->createInvoice($company, $product, 'FIRST');
         $second = $this->createInvoice($company, $product, 'SECOND');
         $this->post(route('company-payments.store'), [
@@ -145,8 +142,7 @@ class PurchaseInvoiceTrashTest extends TestCase
     {
         $this->actingAs(User::factory()->create(['is_admin' => true]));
         $company = Company::create(['name' => 'Company']);
-        $group = Group::create(['name' => 'Group']);
-        $product = Product::create(['name' => 'Product', 'company_id' => $company->id, 'group_id' => $group->id]);
+        $product = Product::create(['name' => 'Product', 'company_id' => $company->id]);
         $invoice = $this->createInvoice($company, $product, 'LINKED');
         $this->post(route('company-payments.store'), [
             'company_id' => $company->id, 'amount' => 5, 'payment_date' => '2026-01-02', 'payment_method' => 'Cash',
@@ -170,8 +166,7 @@ class PurchaseInvoiceTrashTest extends TestCase
         $this->travelTo(now()->setDate(2026, 3, 1));
         $this->actingAs(User::factory()->create(['is_admin' => true]));
         $company = Company::create(['name' => 'Company']);
-        $group = Group::create(['name' => 'Group']);
-        $product = Product::create(['name' => 'Product', 'company_id' => $company->id, 'group_id' => $group->id]);
+        $product = Product::create(['name' => 'Product', 'company_id' => $company->id]);
         $invoice = $this->createInvoice($company, $product, 'INSTANT', 'instant');
 
         $this->delete(route('invoices.destroy', $invoice))->assertRedirect();
@@ -186,8 +181,7 @@ class PurchaseInvoiceTrashTest extends TestCase
     {
         $this->actingAs(User::factory()->create(['is_admin' => true]));
         $company = Company::create(['name' => 'Company']);
-        $group = Group::create(['name' => 'Group']);
-        $product = Product::create(['name' => 'Product', 'company_id' => $company->id, 'group_id' => $group->id]);
+        $product = Product::create(['name' => 'Product', 'company_id' => $company->id]);
         $invoice = $this->createInvoice($company, $product, 'INVALID');
         $this->post(route('company-payments.store'), [
             'company_id' => $company->id, 'amount' => 5, 'payment_date' => '2026-01-02', 'payment_method' => 'Cash',
