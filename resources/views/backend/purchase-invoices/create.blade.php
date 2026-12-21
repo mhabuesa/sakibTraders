@@ -62,6 +62,10 @@
             let currentProducts = [];
             let invoiceCompany = $('#company_id').val();
 
+            function removeTrailingZeros(value) {
+                return String(value).replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '');
+            }
+
             function updateEmptyCart() {
                 $('#empty-cart').toggle($('#items-table tbody tr').length === 0);
             }
@@ -93,10 +97,10 @@
                 const error = exceedsTotal ? @js(__('বিলে বাদ দেওয়া কমিশন পণ্যের মোট দামের বেশি হতে পারে না।')) : '';
                 rateInput.setCustomValidity(error);
                 $('#commission-error').text(error);
-                $('#invoice-total').text((total / 100).toFixed(2));
-                $('#commission-total').text((commission / 100).toFixed(2));
+                $('#invoice-total').text(Math.trunc(total / 100));
+                $('#commission-total').text(Math.trunc(commission / 100));
                 $('#commission-percentage').text(basis === 'percentage' && rateInput.value !== '' ? `(${rateInput.value}%)` : '');
-                $('#invoice-grand-total').text((($('#commission_type').val() === 'instant' ? total - commission : total) / 100).toFixed(2));
+                $('#invoice-grand-total').text(Math.trunc(($('#commission_type').val() === 'instant' ? total - commission : total) / 100));
             }
 
             function updateCommissionBasis() {
@@ -129,8 +133,8 @@
                 const productCell = $('<td>').text(product.name);
                 productCell.append($('<input type="hidden">').attr('name', `items[${index}][product_id]`).val(product.id));
                 row.append(productCell);
-                row.append($('<td>').append($('<input type="number" min="0.001" max="999999999.999" step="0.001" required class="form-control">').attr('aria-label', @js(__('পরিমাণ'))).attr('name', `items[${index}][quantity]`).val(quantity)));
-                row.append($('<td>').append($('<input type="number" min="0" max="999999999999.99" step="0.01" required class="form-control">').attr('aria-label', @js(__('একক দাম'))).attr('name', `items[${index}][unit_price]`).val(unitPrice)));
+                row.append($('<td>').append($('<input type="number" min="0.001" max="999999999.999" step="0.001" required class="form-control">').attr('aria-label', @js(__('পরিমাণ'))).attr('name', `items[${index}][quantity]`).val(removeTrailingZeros(quantity))));
+                row.append($('<td>').append($('<input type="number" min="0" max="999999999999.99" step="0.01" required class="form-control">').attr('aria-label', @js(__('একক দাম'))).attr('name', `items[${index}][unit_price]`).val(removeTrailingZeros(unitPrice))));
                 const actionCell = $('<td>');
                 if (!savedItem || canRemoveSavedItems) {
                     actionCell.append($('<button type="button" class="btn btn-sm btn-alt-danger remove-item">').text(@js(__('বাদ দিন'))));

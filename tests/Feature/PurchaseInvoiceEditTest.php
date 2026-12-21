@@ -43,7 +43,7 @@ class PurchaseInvoiceEditTest extends TestCase
             ->assertSee('পণ্য কেনার বিল সম্পাদনা')
             ->assertSee('action="'.route('invoices.update', $invoice).'"', false)
             ->assertSee('value="INV-1"', false)
-            ->assertSee('value="30.00"', false)
+            ->assertSee('value="30"', false)
             ->assertSee('"quantity":"1.000"', false)
             ->assertSee('"quantity":"2.000"', false)
             ->assertSee('name="company_id" value="'.$company->id.'"', false)
@@ -90,7 +90,23 @@ class PurchaseInvoiceEditTest extends TestCase
         $this->assertEquals([200, 40, 160, 20, 10, 10], [
             $report['purchases'], $report['paid'], $report['due'], $report['commission_earned'], $report['commission_received'], $report['commission_due'],
         ]);
-        $this->get(route('invoices.show', $invoice))->assertOk()->assertSee('INV-UPDATED')->assertSee('160.00');
+        $this->get(route('invoices.show', $invoice))->assertOk()->assertSee('INV-UPDATED')->assertSee('160');
+    }
+
+    public function test_invoice_displays_truncated_whole_numbers_without_changing_saved_amounts(): void
+    {
+        [$company, $product, $invoice] = $this->createInvoice();
+        $invoice->update(['gross_amount' => '105.45', 'net_payable' => '105.45', 'due_amount' => '105.45']);
+        $invoice->items()->update(['quantity' => '5.450', 'unit_price' => '21.09', 'line_total' => '105.45']);
+
+        $this->get(route('invoices.show', $invoice))->assertOk()
+            ->assertSee('>5</td>', false)
+            ->assertSee('>21</td>', false)
+            ->assertSee('>105</td>', false)
+            ->assertDontSee('105.45');
+        $this->get(route('invoices.index'))->assertOk()
+            ->assertSee('>105</td>', false)->assertDontSee('105.45');
+        $this->assertSame('105.45', $invoice->fresh()->gross_amount);
     }
 
     public function test_update_rejects_conflicts_without_changing_records(): void

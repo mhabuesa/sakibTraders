@@ -89,13 +89,13 @@ class CompanyPaymentsTest extends TestCase
             $row['purchases'], $row['paid'], $row['due'], $row['commission_earned'], $row['commission_received'], $row['commission_due'],
         ]);
 
-        $this->get(route('companies.show', $company))->assertOk()->assertSee('কোম্পানির কাছে কমিশন পাওনা')->assertSee('170.00');
+        $this->get(route('companies.show', $company))->assertOk()->assertSee('কোম্পানির কাছে কমিশন পাওনা')->assertSee('170');
         $this->get(route('company-payments.index', ['company_id' => $company->id]))->assertOk()->assertSee('FIRST')->assertSee('SECOND');
-        $this->get(route('company-reports.index', ['year' => 2026]))->assertOk()->assertSee('Acme')->assertSee('300.00');
+        $this->get(route('company-reports.index', ['year' => 2026]))->assertOk()->assertSee('Acme')->assertSee('300');
         $this->get(route('company-reports.index', ['year' => 2026, 'company_id' => $company->id]))
             ->assertOk()->assertSee('Acme')->assertSee('কোম্পানিকে প্রদেয় বকেয়া (শেষ তারিখ পর্যন্ত)')
             ->assertSee('কোম্পানির কাছে কমিশন পাওনা (শেষ তারিখ পর্যন্ত)')->assertDontSee('<td>Other</td>', false);
-        $this->get(route('company-reports.index', ['from' => '2026-02-01', 'to' => '2026-03-01']))->assertOk()->assertSee('170.00');
+        $this->get(route('company-reports.index', ['from' => '2026-02-01', 'to' => '2026-03-01']))->assertOk()->assertSee('170');
         $this->from(route('company-reports.index'))->get(route('company-reports.index', [
             'year' => 2026, 'from' => '2026-01-01',
         ]))->assertSessionHasErrors('year');
@@ -123,13 +123,13 @@ class CompanyPaymentsTest extends TestCase
 
         $this->get(route('company-payments.index', [
             'company_id' => $company->id, 'from' => '2026-02-01', 'to' => '2026-02-28',
-        ]))->assertOk()->assertSee('66.00')->assertSee('30.00')->assertDontSee('100.00');
+        ]))->assertOk()->assertSee('66')->assertSee('30')->assertDontSee('>100</td>', false);
         $this->get(route('company-payments.index', [
             'company_id' => $company->id, 'from' => '2026-02-01', 'to' => '2026-02-28', 'page' => 2,
-        ]))->assertOk()->assertSee('66.00')->assertSee('20.00');
+        ]))->assertOk()->assertSee('66')->assertSee('20');
         $this->get(route('company-payments.index', [
             'company_id' => $company->id, 'from' => '2027-01-01',
-        ]))->assertOk()->assertSee('0.00')->assertSee('নির্বাচিত শর্তে কোনো পেমেন্ট পাওয়া যায়নি।');
+        ]))->assertOk()->assertSee('0')->assertSee('নির্বাচিত শর্তে কোনো পেমেন্ট পাওয়া যায়নি।');
         $this->from(route('company-payments.index'))->get(route('company-payments.index', [
             'from' => '2026-03-01', 'to' => '2026-02-01',
         ]))->assertSessionHasErrors('to');

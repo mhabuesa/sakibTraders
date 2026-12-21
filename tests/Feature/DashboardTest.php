@@ -59,12 +59,12 @@ class DashboardTest extends TestCase
             ])
             ->assertViewHas('counts', fn ($counts) => $counts['companies'] === 1 && $counts['products'] === 1)
             ->assertViewHas('recentInvoices', fn ($invoices) => $invoices->pluck('invoice_number')->all() === ['DEFERRED', 'INSTANT'])
-            ->assertSee('Historical company')->assertSee('170.00')
+            ->assertSee('Historical company')->assertSee('170')
             ->assertSee(route('company-reports.index', ['company_id' => $company->id, 'from' => '1000-01-01', 'to' => '2026-03-01']))
             ->assertDontSee('FUTURE');
         $this->get(route('company-reports.index', [
             'company_id' => $company->id, 'from' => '1000-01-01', 'to' => '2026-03-01',
-        ]))->assertOk()->assertSee('300.00')->assertSee('170.00')->assertSee('15.00');
+        ]))->assertOk()->assertSee('300')->assertSee('170')->assertSee('15');
     }
 
     public function test_empty_dashboard_has_clear_next_steps(): void

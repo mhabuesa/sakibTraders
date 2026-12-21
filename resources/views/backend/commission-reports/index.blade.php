@@ -24,9 +24,9 @@
                 @if ($report)
                     <h5>{{ $selectedCompany->name }} — {{ __('accounts_as_of', ['date' => \Illuminate\Support\Carbon::parse($report['year_end'])->format('d-m-Y')]) }}</h5>
                     <div class="row">
-                        <div class="col-md-4"><div class="block block-rounded bg-body-light"><div class="block-content"><div class="fs-sm text-muted">{{ __('মোট অর্জিত কমিশন') }}</div><div class="fs-3 fw-bold">৳ {{ number_format($report['earned'], 2) }}</div></div></div></div>
-                        <div class="col-md-4"><div class="block block-rounded bg-body-light"><div class="block-content"><div class="fs-sm text-muted">{{ __('প্রাপ্ত ও বিলে সমন্বিত কমিশন') }}</div><div class="fs-3 fw-bold text-success">৳ {{ number_format($report['realized'], 2) }}</div></div></div></div>
-                        <div class="col-md-4"><div class="block block-rounded bg-body-light"><div class="block-content"><div class="fs-sm text-muted">{{ __('কোম্পানির কাছে কমিশন পাওনা') }}</div><div class="fs-3 fw-bold text-warning">৳ {{ number_format($report['receivable'], 2) }}</div></div></div></div>
+                        <div class="col-md-4"><div class="block block-rounded bg-body-light"><div class="block-content"><div class="fs-sm text-muted">{{ __('মোট অর্জিত কমিশন') }}</div><div class="fs-3 fw-bold">৳ {{ number_format((int) ($report['earned'])) }}</div></div></div></div>
+                        <div class="col-md-4"><div class="block block-rounded bg-body-light"><div class="block-content"><div class="fs-sm text-muted">{{ __('প্রাপ্ত ও বিলে সমন্বিত কমিশন') }}</div><div class="fs-3 fw-bold text-success">৳ {{ number_format((int) ($report['realized'])) }}</div></div></div></div>
+                        <div class="col-md-4"><div class="block block-rounded bg-body-light"><div class="block-content"><div class="fs-sm text-muted">{{ __('কোম্পানির কাছে কমিশন পাওনা') }}</div><div class="fs-3 fw-bold text-warning">৳ {{ number_format((int) ($report['receivable'])) }}</div></div></div></div>
                     </div>
                     <p class="text-muted fs-sm">{{ __('আগের সব বছরসহ নির্বাচিত বছরের ৩১ ডিসেম্বর পর্যন্ত হিসাব। বিলে সঙ্গে সঙ্গে বাদ পাওয়া কমিশন প্রাপ্ত কমিশনের অন্তর্ভুক্ত।') }}</p>
                     @unless ($selectedCompany->trashed())

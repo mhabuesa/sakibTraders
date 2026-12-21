@@ -47,7 +47,7 @@
                     <div class="input-group">
                         <input id="commission_rate" type="number" step="{{ old('commission_basis', $invoice->commission_basis ?? 'percentage') === 'flat' ? '0.01' : '0.0001' }}" min="0"
                             max="{{ old('commission_basis', $invoice->commission_basis ?? 'percentage') === 'flat' ? '999999999999.99' : '100' }}" name="commission_rate"
-                            value="{{ old('commission_rate', isset($invoice) ? ($invoice->commission_basis === 'flat' ? $invoice->commission_amount : $invoice->commission_rate) : 0) }}" class="form-control" required>
+                            value="{{ old('commission_rate', isset($invoice) ? (float) ($invoice->commission_basis === 'flat' ? $invoice->commission_amount : $invoice->commission_rate) : 0) }}" class="form-control" required>
                         <span id="commission-unit" class="input-group-text">{{ old('commission_basis', $invoice->commission_basis ?? 'percentage') === 'flat' ? '৳' : '%' }}</span>
                     </div>
                     <div id="commission-error" class="text-danger fs-sm" role="status"></div>
@@ -80,20 +80,20 @@
             <div class="my-2">
                 <div class="d-flex border-top pt-2 justify-content-between">
                     <dt class="fw-bold">{{ __('পণ্যের মোট দাম :') }}</dt>
-                    <dd class="fw-bold" id="invoice-total">0.00</dd>
+                    <dd class="fw-bold" id="invoice-total">0</dd>
                 </div>
                 <div class="d-flex border-top pt-2 justify-content-between">
                     <dt class="fw-bold">{{ __('কমিশন') }} <span id="commission-percentage"></span>:</dt>
-                    <dd class="fw-bold" id="commission-total">0.00</dd>
+                    <dd class="fw-bold" id="commission-total">0</dd>
                 </div>
                 <div class="d-flex border-top pt-2 justify-content-between">
                     <dt class="fw-bold">{{ __('কোম্পানিকে মোট দিতে হবে :') }}</dt>
-                    <dd class="fw-bold" id="invoice-grand-total">0.00</dd>
+                    <dd class="fw-bold" id="invoice-grand-total">0</dd>
                 </div>
             </div>
             @isset($invoice)
                 <div class="alert alert-info">
-                    {{ __('আগে পরিশোধিত') }}: ৳ {{ number_format($invoice->paid_amount, 2) }}.
+                    {{ __('আগে পরিশোধিত') }}: ৳ {{ number_format((int) ($invoice->paid_amount)) }}.
                     {{ __('পেমেন্ট ও কমিশন প্রাপ্তির ইতিহাস অপরিবর্তিত থাকবে।') }}
                     <a href="{{ route('company-payments.index', ['company_id' => $invoice->company_id]) }}">{{ __('নতুন পেমেন্ট নিবন্ধন করুন') }}</a>
                 </div>

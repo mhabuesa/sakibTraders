@@ -28,7 +28,7 @@
                         <div class="block-content block-content-full d-flex align-items-center justify-content-between">
                             <div>
                                 <div class="fs-sm text-muted mb-1">{{ __($label) }}</div>
-                                <div class="fs-4 fw-bold {{ $color }}">৳ {{ number_format($totals[$key], 2) }}</div>
+                                <div class="fs-4 fw-bold {{ $color }}">৳ {{ number_format((int) ($totals[$key])) }}</div>
                             </div>
                             <i class="fa {{ $icon }} fs-3 {{ $color }}" aria-hidden="true"></i>
                         </div>
@@ -66,7 +66,7 @@
                                     @forelse ($dueCompanies as $row)
                                         <tr>
                                             <td>{{ $row['company']->name }}{{ $row['company']->trashed() ? __(' (মুছে ফেলা)') : '' }}</td>
-                                            <td class="text-end">৳ {{ number_format($row['due'], 2) }}</td>
+                                            <td class="text-end">৳ {{ number_format((int) ($row['due'])) }}</td>
                                             <td class="text-end"><a class="btn btn-sm btn-alt-primary" href="{{ route('company-reports.index', ['company_id' => $row['company']->id, 'from' => '1000-01-01', 'to' => $today]) }}">{{ __('dashboard.view_account') }}</a></td>
                                         </tr>
                                     @empty
@@ -94,7 +94,7 @@
                                             <td><a href="{{ route('invoices.show', $invoice) }}">{{ $invoice->invoice_number }}</a></td>
                                             <td>{{ $invoice->company->name }}{{ $invoice->company->trashed() ? __(' (মুছে ফেলা)') : '' }}</td>
                                             <td>{{ $invoice->invoice_date->format('d-m-Y') }}</td>
-                                            <td class="text-end">৳ {{ number_format((float) $invoice->gross_amount, 2) }}</td>
+                                            <td class="text-end">৳ {{ number_format((int) ((float) $invoice->gross_amount)) }}</td>
                                         </tr>
                                     @empty
                                         <tr><td colspan="4" class="text-center text-muted">{{ __('dashboard.no_invoices') }}</td></tr>

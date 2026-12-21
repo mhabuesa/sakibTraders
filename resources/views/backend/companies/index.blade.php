@@ -36,7 +36,7 @@
                                             <td>{{ $company->phone ?: '—' }}</td>
                                             <td>{{ $company->products_count }}</td>
                                             <td>{{ $company->purchase_invoices_count }}</td>
-                                            <td>{{ number_format($company->outstanding ?? 0, 2) }}</td>
+                                            <td>{{ number_format((int) ($company->outstanding ?? 0)) }}</td>
                                             <td>
                                                 <a href="{{ route('companies.show', $company) }}" class="btn btn-sm btn-alt-primary">{{ __('হিসাব দেখুন') }}</a>
                                                 <a href="{{ route('company-payments.index', ['company_id' => $company->id]) }}" class="btn btn-sm btn-alt-success">{{ __('পেমেন্ট') }}</a>

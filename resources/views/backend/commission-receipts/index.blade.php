@@ -80,11 +80,11 @@
                                             <td>{{ $receipt->received_date->format('d-M-Y') }}</td>
                                             <td>{{ $receipt->company->name }}{{ $receipt->company->trashed() ? __(' (মুছে ফেলা)') : '' }}</td>
                                             <td>{{ ['Cash' => __('নগদ'), 'Bank' => __('ব্যাংক'), 'Mobile banking' => __('মোবাইল ব্যাংকিং'), 'Cheque' => __('চেক')][$receipt->payment_method] ?? ($receipt->payment_method ?: '—') }}</td>
-                                            <td>{{ number_format($receipt->visible_amount, 2) }}</td>
+                                            <td>{{ number_format((int) ($receipt->visible_amount)) }}</td>
                                             <td><details><summary>{{ __('বিস্তারিত দেখুন') }}</summary>
                                                 @if ($receipt->note)<p class="mb-1">{{ $receipt->note }}</p>@endif
                                                 @foreach ($receipt->activeAllocations as $allocation)
-                                                    <div><a href="{{ route('invoices.show', $allocation->invoice) }}">{{ $allocation->invoice->invoice_number }}</a>: {{ number_format($allocation->amount, 2) }}</div>
+                                                    <div><a href="{{ route('invoices.show', $allocation->invoice) }}">{{ $allocation->invoice->invoice_number }}</a>: {{ number_format((int) ($allocation->amount)) }}</div>
                                                 @endforeach
                                             </details></td>
                                         </tr>
@@ -124,7 +124,7 @@
                     dataType: 'json'
                 }).done(function(result) {
                     available = result.amount;
-                    $('#available-amount').text('৳ ' + Number(available).toLocaleString(@json(app()->getLocale() === 'bn' ? 'bn-BD' : 'en-US'), { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+                    $('#available-amount').text('৳ ' + Math.trunc(Number(available)).toLocaleString(@json(app()->getLocale() === 'bn' ? 'bn-BD' : 'en-US')));
                     $('#available-detail').text(@js(__('Pending on :count invoices')).replace(':count', result.invoice_count));
                     $('#use-available').prop('disabled', Number(available) <= 0);
                 }).fail(function(xhr, status) {

@@ -17,20 +17,20 @@
                     <div class="col-md-4"><strong>{{ __('তারিখ:') }}</strong> {{ $invoice->invoice_date->format('d-m-Y') }}</div>
                     <div class="col-md-4"><strong>{{ __('অবস্থা:') }}</strong> {{ in_array($invoice->status, ['paid', 'partial', 'unpaid'], true) ? __('invoices.'.$invoice->status) : $invoice->status }}</div>
                     <div class="col-md-4">
-                        <strong>{{ __('কমিশন:') }}</strong> {{ number_format($invoice->commission_amount, 2) }}
+                        <strong>{{ __('কমিশন:') }}</strong> {{ number_format((int) ($invoice->commission_amount)) }}
                         @if ($invoice->commission_basis === 'percentage')
-                            ({{ rtrim(rtrim(number_format($invoice->commission_rate, 4, '.', ''), '0'), '.') }}%)
+                            ({{ (int) $invoice->commission_rate }}%)
                         @else
                             <span>({{ __('নির্দিষ্ট অঙ্ক') }})</span>
                         @endif
                         <span>({{ __('invoices.'.$invoice->commission_type) }})</span>
                     </div>
-                    <div class="col-md-4"><strong>{{ __('পণ্যের মোট দাম:') }}</strong> ৳ {{ number_format($invoice->gross_amount, 2) }}</div>
-                    <div class="col-md-4"><strong>{{ __('কোম্পানিকে মোট দিতে হবে:') }}</strong> ৳ {{ number_format($invoice->net_payable, 2) }}</div>
-                    <div class="col-md-4"><strong>{{ __('দিয়েছি:') }}</strong> ৳ {{ number_format($invoice->paid_amount, 2) }}</div>
-                    <div class="col-md-4"><strong>{{ __('এখনও বাকি:') }}</strong> ৳ {{ number_format($invoice->due_amount, 2) }}</div>
+                    <div class="col-md-4"><strong>{{ __('পণ্যের মোট দাম:') }}</strong> ৳ {{ number_format((int) ($invoice->gross_amount)) }}</div>
+                    <div class="col-md-4"><strong>{{ __('কোম্পানিকে মোট দিতে হবে:') }}</strong> ৳ {{ number_format((int) ($invoice->net_payable)) }}</div>
+                    <div class="col-md-4"><strong>{{ __('দিয়েছি:') }}</strong> ৳ {{ number_format((int) ($invoice->paid_amount)) }}</div>
+                    <div class="col-md-4"><strong>{{ __('এখনও বাকি:') }}</strong> ৳ {{ number_format((int) ($invoice->due_amount)) }}</div>
                     @if ($invoice->commission_type === 'deferred')
-                        <div class="col-md-4"><strong>{{ __('এখনও কমিশন পাব:') }}</strong> ৳ {{ number_format($commissionDue, 2) }}</div>
+                        <div class="col-md-4"><strong>{{ __('এখনও কমিশন পাব:') }}</strong> ৳ {{ number_format((int) ($commissionDue)) }}</div>
                     @endif
                 </div>
                 <h5>{{ __('কেনা পণ্যের তালিকা') }}</h5>
@@ -39,7 +39,7 @@
                         <thead><tr><th>{{ __('পণ্য') }}</th><th>{{ __('পরিমাণ') }}</th><th>{{ __('একক দাম') }}</th><th>{{ __('মোট দাম') }}</th></tr></thead>
                         <tbody>
                             @foreach ($invoice->items as $item)
-                                <tr><td>{{ $item->product->name }}</td><td>{{ $item->quantity }}</td><td>{{ number_format($item->unit_price, 2) }}</td><td>{{ number_format($item->line_total, 2) }}</td></tr>
+                                <tr><td>{{ $item->product->name }}</td><td>{{ (int) $item->quantity }}</td><td>{{ number_format((int) ($item->unit_price)) }}</td><td>{{ number_format((int) ($item->line_total)) }}</td></tr>
                             @endforeach
                         </tbody>
                     </table>
@@ -60,7 +60,7 @@
                             <thead><tr><th>{{ __('তারিখ') }}</th><th>{{ __('পদ্ধতি') }}</th><th>{{ __('টাকা') }}</th><th>{{ __('মন্তব্য') }}</th></tr></thead>
                             <tbody>
                                 @forelse ($invoice->payments as $payment)
-                                    <tr><td>{{ $payment->payment_date->format('d-m-Y') }}</td><td>{{ ['Cash' => __('নগদ'), 'Bank' => __('ব্যাংক'), 'Mobile banking' => __('মোবাইল ব্যাংকিং'), 'Cheque' => __('চেক')][$payment->payment_method] ?? $payment->payment_method }}</td><td>{{ number_format($payment->amount, 2) }}</td><td>{{ $payment->note ?: '—' }}</td></tr>
+                                    <tr><td>{{ $payment->payment_date->format('d-m-Y') }}</td><td>{{ ['Cash' => __('নগদ'), 'Bank' => __('ব্যাংক'), 'Mobile banking' => __('মোবাইল ব্যাংকিং'), 'Cheque' => __('চেক')][$payment->payment_method] ?? $payment->payment_method }}</td><td>{{ number_format((int) ($payment->amount)) }}</td><td>{{ $payment->note ?: '—' }}</td></tr>
                                 @empty
                                     <tr><td colspan="4" class="text-center">{{ __('এখনও টাকা দেওয়া হয়নি।') }}</td></tr>
                                 @endforelse
@@ -73,7 +73,7 @@
                             <thead><tr><th>{{ __('তারিখ') }}</th><th>{{ __('পদ্ধতি') }}</th><th>{{ __('টাকা') }}</th><th>{{ __('মন্তব্য') }}</th></tr></thead>
                             <tbody>
                                 @forelse ($invoice->commissionPayouts as $payout)
-                                    <tr><td>{{ $payout->received_date->format('d-m-Y') }}</td><td>{{ ['Cash' => __('নগদ'), 'Bank' => __('ব্যাংক'), 'Mobile banking' => __('মোবাইল ব্যাংকিং'), 'Cheque' => __('চেক')][$payout->payment_method] ?? ($payout->payment_method ?: '—') }}</td><td>{{ number_format($payout->amount, 2) }}</td><td>{{ $payout->note ?: '—' }}</td></tr>
+                                    <tr><td>{{ $payout->received_date->format('d-m-Y') }}</td><td>{{ ['Cash' => __('নগদ'), 'Bank' => __('ব্যাংক'), 'Mobile banking' => __('মোবাইল ব্যাংকিং'), 'Cheque' => __('চেক')][$payout->payment_method] ?? ($payout->payment_method ?: '—') }}</td><td>{{ number_format((int) ($payout->amount)) }}</td><td>{{ $payout->note ?: '—' }}</td></tr>
                                 @empty
                                     <tr><td colspan="4" class="text-center">{{ __('পরে পাওয়ার কমিশন এখনও পাওয়া যায়নি।') }}</td></tr>
                                 @endforelse

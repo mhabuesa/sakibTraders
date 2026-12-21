@@ -56,7 +56,7 @@
                                 <div class="block block-rounded bg-body-light">
                                     <div class="block-content block-content-full">
                                         <div class="fs-sm text-muted">{{ __($label) }}</div>
-                                        <div class="fs-4 fw-bold">৳ {{ number_format($amount, 2) }}</div>
+                                        <div class="fs-4 fw-bold">৳ {{ number_format((int) ($amount)) }}</div>
                                     </div>
                                 </div>
                             </div>
@@ -70,12 +70,12 @@
                             @forelse ($rows as $row)
                                 <tr>
                                     <td>{{ $row['company']->name }}{{ $row['company']->trashed() ? __(' (মুছে ফেলা)') : '' }}</td>
-                                    <td>{{ number_format($row['purchases'], 2) }}</td>
-                                    <td>{{ number_format($row['paid'], 2) }}</td>
-                                    <td>{{ number_format($row['due'], 2) }}</td>
-                                    <td>{{ number_format($row['commission_earned'], 2) }}</td>
-                                    <td>{{ number_format($row['commission_received'], 2) }}</td>
-                                    <td>{{ number_format($row['commission_due'], 2) }}</td>
+                                    <td>{{ number_format((int) ($row['purchases'])) }}</td>
+                                    <td>{{ number_format((int) ($row['paid'])) }}</td>
+                                    <td>{{ number_format((int) ($row['due'])) }}</td>
+                                    <td>{{ number_format((int) ($row['commission_earned'])) }}</td>
+                                    <td>{{ number_format((int) ($row['commission_received'])) }}</td>
+                                    <td>{{ number_format((int) ($row['commission_due'])) }}</td>
                                     <td>
                                         <a href="{{ route('company-payments.index', ['company_id' => $row['company']->id]) }}" class="btn btn-sm btn-alt-primary mb-1">{{ __('পেমেন্ট ও প্রতিবেদন') }}</a>
                                         @unless ($row['company']->trashed())

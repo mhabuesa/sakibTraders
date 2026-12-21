@@ -87,7 +87,7 @@
                                 <a href="{{ route('company-payments.index') }}" class="btn btn-alt-secondary">{{ __('সব') }}</a>
                             </div>
                         </form>
-                        <p class="alert alert-info py-2">{{ __('নির্বাচিত কোম্পানি ও সময়ের মোট পরিশোধ:') }} <strong>৳ {{ number_format($totalPaid, 2) }}</strong></p>
+                        <p class="alert alert-info py-2">{{ __('নির্বাচিত কোম্পানি ও সময়ের মোট পরিশোধ:') }} <strong>৳ {{ number_format((int) ($totalPaid)) }}</strong></p>
                         <div class="table-responsive">
                             <table class="table table-bordered table-striped">
                                 <thead><tr><th>{{ __('তারিখ') }}</th><th>{{ __('কোম্পানি') }}</th><th>{{ __('পদ্ধতি') }}</th><th>{{ __('টাকার পরিমাণ') }}</th><th>{{ __('কোন বিলে সমন্বয় হয়েছে') }}</th></tr></thead>
@@ -97,13 +97,13 @@
                                             <td>{{ $payment->payment_date->format('d-M-Y') }}</td>
                                             <td>{{ $payment->company->name }}{{ $payment->company->trashed() ? __(' (মুছে ফেলা)') : '' }}</td>
                                             <td>{{ ['Cash' => __('নগদ'), 'Bank' => __('ব্যাংক'), 'Mobile banking' => __('মোবাইল ব্যাংকিং'), 'Cheque' => __('চেক')][$payment->payment_method] ?? $payment->payment_method }}</td>
-                                            <td>{{ number_format($payment->visible_amount, 2) }}</td>
+                                            <td>{{ number_format((int) ($payment->visible_amount)) }}</td>
                                             <td>
                                                 <details>
                                                     <summary>{{ __('বিস্তারিত দেখুন') }}</summary>
                                                     @if ($payment->note)<p class="mb-1">{{ $payment->note }}</p>@endif
                                                     @foreach ($payment->activeAllocations as $allocation)
-                                                        <div><a href="{{ route('invoices.show', $allocation->invoice) }}">{{ $allocation->invoice->invoice_number }}</a>: {{ number_format($allocation->amount, 2) }}</div>
+                                                        <div><a href="{{ route('invoices.show', $allocation->invoice) }}">{{ $allocation->invoice->invoice_number }}</a>: {{ number_format((int) ($allocation->amount)) }}</div>
                                                     @endforeach
                                                 </details>
                                             </td>
@@ -143,7 +143,7 @@
                     dataType: 'json'
                 }).done(function(result) {
                     available = result.amount;
-                    $('#company-due').text('৳ ' + Number(available).toLocaleString(@json(app()->getLocale() === 'bn' ? 'bn-BD' : 'en-US'), { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+                    $('#company-due').text('৳ ' + Math.trunc(Number(available)).toLocaleString(@json(app()->getLocale() === 'bn' ? 'bn-BD' : 'en-US')));
                     $('#use-due').prop('disabled', Number(available) <= 0);
                 }).fail(function(xhr, status) {
                     if (status !== 'abort') {

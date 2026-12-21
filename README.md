@@ -23,6 +23,7 @@ Laravel is accessible, powerful, and provides tools required for large, robust a
 
 ## Company payments and reports
 
+- The backend displays monetary amounts, invoice quantities and commission rates as whole numbers by truncating their fractional parts. Stored values and calculations retain their original precision, so displayed subtotals may not add up exactly and a displayed zero can represent a fractional balance.
 - Run the database migrations before using company payments. Existing invoice payments are copied into the company payment ledger and remain linked to their invoices.
 - Initial payments can be recorded when creating an invoice. Later payments are entered under Company Payments and allocated to the oldest unpaid invoices dated on or before the payment date. Payments cannot exceed their eligible outstanding balance.
 - Company details show balances through today. Company Report shows purchases, payments and commission activity for the selected period, with outstanding and commission receivable calculated through the period's end date. Instant commission counts as received on the invoice date; deferred commission counts as received when its payout is recorded.

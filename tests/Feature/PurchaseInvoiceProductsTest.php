@@ -32,7 +32,7 @@ class PurchaseInvoiceProductsTest extends TestCase
         $this->get(route('products.show', $product))->assertOk()
             ->assertSee('INV-PRODUCT-1')
             ->assertSee('href="'.route('invoices.show', $invoice).'"', false)
-            ->assertSee('150.00');
+            ->assertSee('150');
         $this->get(route('invoices.show', $invoice))->assertOk()->assertSee('INV-PRODUCT-1');
     }
 
@@ -69,7 +69,7 @@ class PurchaseInvoiceProductsTest extends TestCase
             $this->assertSame($net, $invoice->net_payable);
             $this->assertSame($basis === 'flat' ? '0.0000' : '12.5000', $invoice->commission_rate);
             $this->get(route('invoices.show', $invoice))->assertOk()
-                ->assertSee($basis === 'flat' ? '(নির্দিষ্ট অঙ্ক)' : '12.5%');
+                ->assertSee($basis === 'flat' ? '(নির্দিষ্ট অঙ্ক)' : '12%');
         }
 
         $invalid = $base + ['invoice_number' => 'INVALID', 'commission_type' => 'instant'];

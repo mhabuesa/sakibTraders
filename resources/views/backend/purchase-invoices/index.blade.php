@@ -41,12 +41,12 @@
                                     </td>
                                     <td>{{ $invoice->invoice_date->format('d-M-Y') }}</td>
                                     <td>{{ $invoice->company->name }}</td>
-                                    <td>{{ number_format($invoice->gross_amount, 2) }}</td>
-                                    <td>{{ number_format($invoice->commission_amount, 2) }}
+                                    <td>{{ number_format((int) ($invoice->gross_amount)) }}</td>
+                                    <td>{{ number_format((int) ($invoice->commission_amount)) }}
                                         ({{ __('invoices.'.$invoice->commission_type) }})</td>
-                                    <td>{{ number_format($invoice->net_payable, 2) }}</td>
-                                    <td>{{ number_format($invoice->paid_amount, 2) }}</td>
-                                    <td>{{ number_format($invoice->due_amount, 2) }}</td>
+                                    <td>{{ number_format((int) ($invoice->net_payable)) }}</td>
+                                    <td>{{ number_format((int) ($invoice->paid_amount)) }}</td>
+                                    <td>{{ number_format((int) ($invoice->due_amount)) }}</td>
                                     <td><span class="badge bg-secondary">{{ in_array($invoice->status, ['paid', 'partial', 'unpaid'], true) ? __('invoices.'.$invoice->status) : $invoice->status }}</span></td>
                                     <td>
                                         <a href="{{ route('invoices.edit', $invoice) }}" class="btn btn-sm btn-primary fa fa-edit" aria-label="{{ __('invoices.edit') }}" title="{{ __('invoices.edit') }}"></a>

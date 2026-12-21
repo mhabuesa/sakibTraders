@@ -100,15 +100,15 @@ class PurchaseInvoiceTrashTest extends TestCase
         $this->get(route('company-payments.index'))->assertOk()->assertSee('SECOND')->assertDontSee('FIRST')
             ->assertViewHas('totalPaid', fn ($amount) => (float) $amount === 50.0);
         $this->get(route('commission-receipts.index'))->assertOk()->assertSee('SECOND')->assertDontSee('FIRST')
-            ->assertSee('5.00');
-        $this->get(route('companies.show', $company))->assertOk()->assertDontSee('150.00');
+            ->assertSee('5');
+        $this->get(route('companies.show', $company))->assertOk()->assertDontSee('150');
         $this->get(route('dashboard'))->assertOk()->assertViewHas('totals', fn ($totals) => $totals['paid'] == 50 && $totals['commission_received'] == 5);
         $this->assertEquals(5, app(CommissionReportService::class)->forYear($company, 2026)['realized']);
 
         $this->withHeaders($headers)->put(route('invoices.restore', $first->id))->assertOk()->assertJson(['success' => true]);
         $this->get(route('company-payments.index'))->assertOk()->assertSee('FIRST')->assertSee('SECOND')
             ->assertViewHas('totalPaid', fn ($amount) => (float) $amount === 150.0);
-        $this->get(route('commission-receipts.index'))->assertOk()->assertSee('FIRST')->assertSee('15.00');
+        $this->get(route('commission-receipts.index'))->assertOk()->assertSee('FIRST')->assertSee('15');
         $this->withHeaders($headers)->delete(route('invoices.destroy', $first))->assertOk();
         $this->withHeaders($headers)->delete(route('invoices.forceDelete', $first->id))->assertOk()->assertJson(['success' => true]);
         $this->assertDatabaseMissing('purchase_invoices', ['id' => $first->id]);

@@ -32,7 +32,7 @@
                                     <td>{{ $invoice->invoice_number }}</td>
                                     <td>{{ $invoice->company->name }}{{ $invoice->company->trashed() ? __(' (মুছে ফেলা)') : '' }}</td>
                                     <td>{{ $invoice->invoice_date->format('d-m-Y') }}</td>
-                                    <td>{{ number_format((float) $invoice->gross_amount, 2) }}</td>
+                                    <td>{{ number_format((int) ((float) $invoice->gross_amount)) }}</td>
                                     <td>{{ $invoice->deleted_at->format('d-m-Y H:i') }}</td>
                                     <td>
                                         <form method="POST" action="{{ route('invoices.restore', $invoice->id) }}" class="d-inline js-invoice-confirm" data-confirm="{{ __('invoices.confirm_restore') }}">

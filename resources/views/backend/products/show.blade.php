@@ -49,7 +49,7 @@
                         <div class="block block-rounded bg-body-light mb-0">
                             <div class="block-content">
                                 <div class="fs-sm text-muted">{{ __('Total purchased quantity') }}</div>
-                                <div class="fs-3 fw-bold">{{ $purchaseSummary['quantity'] }}</div>
+                                <div class="fs-3 fw-bold">{{ (int) $purchaseSummary['quantity'] }}</div>
                             </div>
                         </div>
                     </div>
@@ -57,7 +57,7 @@
                         <div class="block block-rounded bg-body-light mb-0">
                             <div class="block-content">
                                 <div class="fs-sm text-muted">{{ __('Total purchase value') }}</div>
-                                <div class="fs-3 fw-bold">{{ number_format((float) $purchaseSummary['total'], 2) }}</div>
+                                <div class="fs-3 fw-bold">{{ number_format((int) ((float) $purchaseSummary['total'])) }}</div>
                             </div>
                         </div>
                     </div>
@@ -89,9 +89,9 @@
                                         @endif
                                     </td>
                                     <td>{{ $item->invoice?->invoice_date?->format('d-M-Y') ?? 'N/A' }}</td>
-                                    <td>{{ $item->quantity }}</td>
-                                    <td>{{ number_format((float) $item->unit_price, 2) }}</td>
-                                    <td>{{ number_format((float) $item->line_total, 2) }}</td>
+                                    <td>{{ (int) $item->quantity }}</td>
+                                    <td>{{ number_format((int) ((float) $item->unit_price)) }}</td>
+                                    <td>{{ number_format((int) ((float) $item->line_total)) }}</td>
                                     <td>{{ ucfirst($item->invoice?->commission_type ?? 'N/A') }}</td>
                                 </tr>
                             @empty

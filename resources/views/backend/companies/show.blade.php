@@ -23,7 +23,7 @@
                 <div class="col-sm-6 col-xl-4">
                     <div class="block block-rounded"><div class="block-content block-content-full">
                         <div class="text-muted fs-sm">{{ __($label) }}</div>
-                        <div class="fs-4 fw-bold">৳ {{ number_format($amount, 2) }}</div>
+                        <div class="fs-4 fw-bold">৳ {{ number_format((int) ($amount)) }}</div>
                     </div></div>
                 </div>
             @endforeach
@@ -39,7 +39,7 @@
                     <thead><tr><th>{{ __('তারিখ') }}</th><th>{{ __('পদ্ধতি') }}</th><th>{{ __('টাকা') }}</th><th>{{ __('মন্তব্য') }}</th></tr></thead>
                     <tbody>
                         @forelse ($company->payments as $payment)
-                            <tr><td>{{ $payment->payment_date->format('d-m-Y') }}</td><td>{{ ['Cash' => __('নগদ'), 'Bank' => __('ব্যাংক'), 'Mobile banking' => __('মোবাইল ব্যাংকিং'), 'Cheque' => __('চেক')][$payment->payment_method] ?? $payment->payment_method }}</td><td>{{ number_format($payment->visible_amount, 2) }}</td><td>{{ $payment->note ?: '—' }}</td></tr>
+                            <tr><td>{{ $payment->payment_date->format('d-m-Y') }}</td><td>{{ ['Cash' => __('নগদ'), 'Bank' => __('ব্যাংক'), 'Mobile banking' => __('মোবাইল ব্যাংকিং'), 'Cheque' => __('চেক')][$payment->payment_method] ?? $payment->payment_method }}</td><td>{{ number_format((int) ($payment->visible_amount)) }}</td><td>{{ $payment->note ?: '—' }}</td></tr>
                         @empty
                             <tr><td colspan="4" class="text-center">{{ __('টাকা দেওয়ার কোনো হিসাব নেই।') }}</td></tr>
                         @endforelse
