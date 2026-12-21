@@ -1,0 +1,23 @@
+{
+    "name": "সাকিব ট্রেডার্স",
+    "short_name": "সাকিব ট্রেডার্স",
+    "description": "সাকিব ট্রেডার্স - ব্যবসার হিসাব",
+    "id": "./",
+    "start_url": "./dashboard",
+    "scope": "./",
+    "display": "standalone",
+    "background_color": "#f8faf6",
+    "theme_color": "#173c2b",
+    "icons": [
+        {
+            "src": "assets/img/app-icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png"
+        },
+        {
+            "src": "assets/img/app-icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png"
+        }
+    ]
+}

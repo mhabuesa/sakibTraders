@@ -42,6 +42,10 @@ The order list is kept in the visitor's browser and the inquiry form opens Whats
 
 The storefront and backend remember language preferences separately in the session. Both default to Bangla; the existing backend preference is preserved.
 
+## App installation
+
+The backend can be installed as a progressive web app on browsers that support installation. Open the dashboard in the browser to install it. The install prompt appears when the browser signals availability; dismissing it hides the automatic prompt for that browser tab's session, while the install button remains available. The app opens the dashboard, or the login page if the session has expired, and requires a network connection. Installation requires HTTPS (or localhost); on iOS, open the dashboard in Safari and use Share > Add to Home Screen.
+
 ## Removing product group data
 
 Back up the database before deploying this change. Running `php artisan migrate` removes the former product-group table and product references; those associations are discarded and cannot be restored by rolling back the migration.

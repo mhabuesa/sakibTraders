@@ -7,6 +7,7 @@
             </button>
         </div>
         <div class="d-flex align-items-center">
+            <button type="button" class="btn btn-sm btn-alt-secondary" data-install-trigger hidden>{{ __('install.install') }}</button>
             <div class="dropdown d-inline-block ms-1">
                 <button type="button" class="btn  btn-alt-secondary" id="header-language-dropdown"
                     data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">

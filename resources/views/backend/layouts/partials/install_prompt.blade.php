@@ -21,8 +21,8 @@
         height: 72px;
         margin: 0 auto 20px;
         border-radius: 18px;
-        background: #fff0f5;
-        color: var(--primary);
+        background: #edf3e6;
+        color: #245b3c;
         font-size: 30px;
     }
 
@@ -58,27 +58,42 @@
     }
 
     .install-prompt__install {
-        background: var(--primary);
+        background: #245b3c;
         color: #fff;
     }
 
     .install-prompt__error {
         color: #b42318 !important;
     }
+
+    [data-install-trigger][hidden], .install-prompt__error[hidden] {
+        display: none !important;
+    }
+
+    .install-prompt__actions button:focus-visible {
+        outline: 3px solid #d5a928;
+        outline-offset: 3px;
+    }
+
+    @media (max-width: 440px) {
+        .install-prompt__actions {
+            flex-direction: column-reverse;
+        }
+    }
 </style>
 
 <dialog class="install-prompt" id="installPrompt" aria-labelledby="installPromptTitle"
     aria-describedby="installPromptDescription">
     <div class="install-prompt__icon" aria-hidden="true">
-        <i class="fa-solid fa-mobile-screen-button"></i>
+        <img src="{{ asset('assets/img/app-icon-192.png') }}" width="72" height="72" alt="">
     </div>
-    <h2 id="installPromptTitle">Install {{ config('app.name') }}</h2>
+    <h2 id="installPromptTitle">{{ __('install.title') }}</h2>
     <p id="installPromptDescription">
-        Add our app to your device for quick and easy access whenever you shop.
+        {{ __('install.description') }}
     </p>
-    <p class="install-prompt__error" id="installPromptError" role="status" hidden></p>
+    <p class="install-prompt__error" id="installPromptError" role="alert" data-message="{{ __('install.error') }}" hidden></p>
     <div class="install-prompt__actions">
-        <button class="install-prompt__later" id="installPromptLater" type="button">Not now</button>
-        <button class="install-prompt__install" id="installPromptInstall" type="button">Install app</button>
+        <button class="install-prompt__later" id="installPromptLater" type="button">{{ __('install.later') }}</button>
+        <button class="install-prompt__install" id="installPromptInstall" type="button">{{ __('install.install') }}</button>
     </div>
 </dialog>

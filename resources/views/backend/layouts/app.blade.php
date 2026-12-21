@@ -16,15 +16,13 @@
     <meta property="og:url" content="">
     <meta property="og:image" content="">
     <link rel="shortcut icon" href="{{ asset('assets') }}/img/fab_sakib.png">
-    <link rel="icon" type="image/png" sizes="192x192" href="{{ asset('assets') }}/img/fab_sakib.png">
-    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('assets') }}/img/fab_sakib.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ asset('assets/img/app-icon-192.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('assets/img/app-icon-192.png') }}">
     <link rel="stylesheet" id="css-main" href="{{ asset('assets') }}/css/oneui.min-5.9.css">
 
-    {{-- Manifest Link --}}
-    <link rel="manifest" href="{{ url('/manifest.json') }}">
-    {{-- Manifest Link --}}
-    <link rel="manifest" href="{{ url('/manifest.json') }}">
-    <script defer src="{{ asset('frontend/assets/js/install-prompt.js') }}"></script>
+    <meta name="theme-color" content="#173c2b">
+    <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
+    <script defer src="{{ asset('assets/js/install-prompt.js') }}" data-service-worker="{{ asset('service-worker.js') }}"></script>
 
     <!-- Extra CSS Libraries -->
     <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">

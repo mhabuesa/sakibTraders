@@ -1,10 +1,28 @@
 (() => {
+    const script = document.currentScript;
     const dialog = document.getElementById('installPrompt');
     const laterButton = document.getElementById('installPromptLater');
     const installButton = document.getElementById('installPromptInstall');
     const errorMessage = document.getElementById('installPromptError');
+    const triggers = document.querySelectorAll('[data-install-trigger]');
     let installEvent = null;
     let dismissed = false;
+
+    if ('serviceWorker' in navigator && script?.dataset.serviceWorker) {
+        navigator.serviceWorker.register(script.dataset.serviceWorker).catch((error) => {
+            console.error('Unable to register the app service worker:', error);
+        });
+    }
+
+    if (!dialog || !laterButton || !installButton || !errorMessage || typeof dialog.showModal !== 'function') return;
+
+    function setTriggersVisible(visible) {
+        triggers.forEach((trigger) => { trigger.hidden = !visible; });
+    }
+
+    function openDialog() {
+        if (!dialog.open) dialog.showModal();
+    }
 
     function dismissedThisSession() {
         try {
@@ -28,12 +46,21 @@
     window.addEventListener('beforeinstallprompt', (event) => {
         event.preventDefault();
         installEvent = event;
-        if (!dismissedThisSession() && !window.matchMedia('(display-mode: standalone)').matches) {
+        if (!window.matchMedia('(display-mode: standalone)').matches && !navigator.standalone) {
+            setTriggersVisible(true);
+            if (dismissedThisSession()) return;
             installButton.disabled = false;
             errorMessage.hidden = true;
-            dialog.showModal();
+            openDialog();
         }
     });
+
+    triggers.forEach((trigger) => trigger.addEventListener('click', () => {
+        if (!installEvent) return;
+        installButton.disabled = false;
+        errorMessage.hidden = true;
+        openDialog();
+    }));
 
     laterButton.addEventListener('click', dismiss);
     dialog.addEventListener('cancel', (event) => {
@@ -46,6 +73,7 @@
 
         const promptEvent = installEvent;
         installEvent = null;
+        setTriggersVisible(false);
         try {
             const result = promptEvent.prompt();
             dialog.close();
@@ -54,14 +82,15 @@
         } catch (error) {
             console.error('Unable to open the app installation prompt:', error);
             installButton.disabled = true;
-            errorMessage.textContent = 'Installation could not be started. Please try again later.';
+            errorMessage.textContent = errorMessage.dataset.message;
             errorMessage.hidden = false;
-            if (!dialog.open) dialog.showModal();
+            openDialog();
         }
     });
 
     window.addEventListener('appinstalled', () => {
         installEvent = null;
+        setTriggersVisible(false);
         dismiss();
     });
 })();
