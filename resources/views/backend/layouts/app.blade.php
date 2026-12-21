@@ -7,21 +7,21 @@
     <meta name="viewport" content="width=device-width,initial-scale=1.0">
     <title>@yield('title', 'App') | {{ config('app.name', '9 Shareef') }}</title>
     <meta name="description"
-        content="OneUI - Bootstrap 5 Admin Template &amp; UI Framework created by pixelcave | This is the demo of OneUI! You need to purchase a license for legal use! | DEMO">
+        content="সাকিব ট্রেডার্স - আপনার ব্যবসার জন্য নির্ভরযোগ্য সমাধান">
     <meta name="author" content="pixelcave">
     <meta name="robots" content="index, follow">
-    <meta property="og:title" content="OneUI - Bootstrap 5 Admin Template &amp; UI Framework | DEMO">
-    <meta property="og:site_name" content="OneUI">
+    <meta property="og:title" content="সাকিব ট্রেডার্স">
+    <meta property="og:site_name" content="সাকিব ট্রেডার্স">
     <meta property="og:description"
-        content="OneUI - Bootstrap 5 Admin Template &amp; UI Framework created by pixelcave | This is the demo of OneUI! You need to purchase a license for legal use! | DEMO">
+        content="সাকিব ট্রেডার্স - আপনার ব্যবসার জন্য নির্ভরযোগ্য সমাধান">
     <meta property="og:type" content="website">
     <meta property="og:url" content="">
     <meta property="og:image" content="">
-    <link rel="shortcut icon" href="{{ asset('assets') }}/media/favicons/favicon.png">
+    <link rel="shortcut icon" href="{{ asset('assets') }}/img/fab_sakib.png">
     <link rel="icon" type="image/png" sizes="192x192"
-        href="{{ asset('assets') }}/media/favicons/favicon-192x192.png">
+        href="{{ asset('assets') }}/img/fab_sakib.png">
     <link rel="apple-touch-icon" sizes="180x180"
-        href="{{ asset('assets') }}/media/favicons/apple-touch-icon-180x180.png">
+        href="{{ asset('assets') }}/img/fab_sakib.png">
     <link rel="stylesheet" id="css-main" href="{{ asset('assets') }}/css/oneui.min-5.9.css">
 
     <!-- Extra CSS Libraries -->
